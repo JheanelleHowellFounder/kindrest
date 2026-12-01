@@ -38,6 +38,14 @@ export type FunnelEvent =
   /** She asked to see past the first card in her care kit. The kit leads with
    *  one thing; this is how we learn how often one is not enough. */
   | 'care_kit_expanded'
+  /** The support card: seen, taken, turned down.
+   *
+   *  These carry the support id and nothing else. Not the signal, not her
+   *  mood, not what she tapped, not a word she wrote. The id says which card;
+   *  anything more would say something about her. */
+  | 'support_shown'
+  | 'support_opened'
+  | 'support_dismissed'
 
 type Props = Record<string, string | number | boolean>
 

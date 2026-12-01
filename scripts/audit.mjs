@@ -177,6 +177,17 @@ await checkWrite('check-in record', 'checkins', {
   user_id: uid, mood: 'okay', time_available: '5_minutes', source: '_audit',
 }, { cleanup: () => sb.from('checkins').delete().eq('user_id', uid).eq('source', '_audit') })
 
+// The support record (supabase/support-suggestions.sql). Three rules depend on
+// it — one support a day, nothing repeated within 14 days, nothing she ever
+// dismissed — and all three fail open if writes stop: she would be offered a
+// card every single check-in, including ones she has already turned down.
+//
+// Append-only, so there is no row to snapshot. The sentinel support_id is what
+// scopes the cleanup, so this can never delete a real suggestion.
+await checkWrite('support suggestion record', 'support_suggestions', {
+  user_id: uid, support_id: '_audit', signal: 'isolation', action: 'shown',
+}, { cleanup: () => sb.from('support_suggestions').delete().eq('user_id', uid).eq('support_id', '_audit') })
+
 await checkWrite('organizations inquiry', 'org_inquiries', {
   name: '_audit', company: '_audit', employee_range: '0–25', message: null,
 }, { cleanup: () => sb.from('org_inquiries').delete().eq('company', '_audit') })

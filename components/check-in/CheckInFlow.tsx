@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { X, ChevronRight, ChevronLeft, Bookmark, CheckCircle2, ChevronDown } from 'lucide-react'
 import { MOODS, MENTAL_INDICATORS, PHYSICAL_INDICATORS, EMOTIONAL_INDICATORS } from '@/lib/mock-data'
@@ -16,6 +16,15 @@ import { track as trackGrowth } from '@/lib/posthog'
 
 type Step = 'mood' | 'mental' | 'physical' | 'emotional' | 'time' | 'carekit' | 'journal'
 type FeedbackRating = 1 | 2 | 3  // 1=skip  2=save  3=did_it
+
+/** One support, decided server-side by lib/support-decision.ts. */
+interface SupportCard {
+  id: string
+  name: string
+  whyItHelps: string | null
+  link: string | null
+  signal: string
+}
 
 const TIME_OPTIONS = [
   { value: '2_minutes',       label: '2 min',  sub: 'Just a quick breath',  emoji: '⏳' },
@@ -112,6 +121,14 @@ export function CheckInFlow() {
   // left off. Anything unrevealed is never rendered, so it cannot record a
   // rating: the only feedback we keep is about things she actually saw.
   const [showAllRecs, setShowAllRecs] = useState(false)
+
+  // One piece of outside support, decided server-side. Usually null.
+  const [support, setSupport] = useState<SupportCard | null>(null)
+  const [supportDismissed, setSupportDismissed] = useState(false)
+  // 'shown' is recorded when the card reaches the screen, not when it is
+  // decided — so a row in support_suggestions means she saw it. This keeps it
+  // to once per card, across re-renders and a swap.
+  const shownRecorded = useRef<string | null>(null)
   const [leavingLine, setLeavingLine]     = useState<string | null>(null)
   // The check-in this care kit belongs to. Sent back on "Something else" so a
   // swap stays the same check-in instead of counting her as showing up again.
@@ -189,6 +206,12 @@ export function CheckInFlow() {
       if (data.recommendations) {
         setCareKit(data.recommendations)
         setShowAllRecs(false)
+        // Deliberately only on a fresh check-in. The server returns null for a
+        // swap, and overwriting here would make the card vanish mid-decision.
+        if (!reuseCheckinId) {
+          setSupport((data.support as SupportCard | null) ?? null)
+          setSupportDismissed(false)
+        }
         // She completed a check-in and got her kit. No mood, no indicators — just that.
         // Once per check-in: "Something else" used to fire this again every time.
         if (data.isNewCheckin !== false) trackEvent('checkin_completed')
@@ -326,9 +349,62 @@ export function CheckInFlow() {
     else router.push('/')
   }
 
+  /**
+   * Record what happened to the card.
+   *
+   * Never allowed to break a check-in: the route always answers 200, and
+   * anything that still goes wrong is swallowed here.
+   *
+   * The analytics event carries the support id and nothing else. Not the
+   * signal, not her mood, not what she tapped. The id says which card;
+   * anything more would say something about her.
+   */
+  function recordSupport(action: 'shown' | 'opened' | 'dismissed', card: SupportCard) {
+    trackEvent(
+      `support_${action}` as 'support_shown' | 'support_opened' | 'support_dismissed',
+      { support_id: card.id }
+    )
+    authedFetch('/api/support-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ supportId: card.id, signal: card.signal, action }),
+    }).catch(() => {})
+  }
+
+  /**
+   * "Take a look".
+   *
+   * Our own pages stay in the tab — sending her to /village in a new window
+   * would leave a dead check-in behind her. Everything else opens away from
+   * Kindrest, so her check-in is still here when she comes back.
+   */
+  function openSupport(card: SupportCard) {
+    if (!card.link) return
+    recordSupport('opened', card)
+    const internal = /^(\/|https?:\/\/(www\.)?kindrest\.co(\/|$))/.test(card.link)
+    if (internal) router.push(card.link.replace(/^https?:\/\/(www\.)?kindrest\.co/, '') || '/')
+    else window.open(card.link, '_blank', 'noopener,noreferrer')
+  }
+
+  /** "Not for me". No confirmation, no follow-up question. */
+  function dismissSupport(card: SupportCard) {
+    setSupportDismissed(true)
+    recordSupport('dismissed', card)
+  }
+
   function toggleIndicator(list: string[], setList: (v: string[]) => void, value: string) {
     setList(list.includes(value) ? list.filter(v => v !== value) : [...list, value])
   }
+
+  // 'shown' means shown. Fires when the card is on screen, not when the
+  // server decided it, and once per card even across a swap or a re-render.
+  useEffect(() => {
+    if (!support || supportDismissed) return
+    if (shownRecorded.current === support.id) return
+    shownRecorded.current = support.id
+    recordSupport('shown', support)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [support, supportDismissed])
 
   // Filter indicators to only show options relevant to the selected mood
   const moodLabel = mood ? (MOOD_TO_LABEL[mood] ?? 'Okay') : 'Okay'
@@ -799,6 +875,46 @@ export function CheckInFlow() {
               >
                 Want more?
               </button>
+            )}
+
+            {/* ── A little support ──────────────────────────────────────────
+                Below the care kit and above the footer, so it is the last
+                thing she reads but never the first. Secondary on purpose:
+                cream on beige, no chocolate fill, no mustard. The care kit is
+                the thing she came for; this is an offer, not an instruction.
+
+                On a hard day it sits here, in the page, which is before the
+                leaving moment — that is an overlay shown on her way out. */}
+            {support && !supportDismissed && (
+              <div className="bg-cream border border-beige rounded-2xl p-4 space-y-2.5">
+                <p className="font-display font-semibold text-[11px] uppercase tracking-[0.14em] text-chocolate/40">
+                  A little support, if you want it
+                </p>
+                <div>
+                  <p className="font-display font-semibold text-[15px] text-chocolate leading-snug">
+                    {support.name}
+                  </p>
+                  {support.whyItHelps && (
+                    <p className="font-sans text-[13px] leading-[1.55] text-chocolate/60 mt-1">
+                      {support.whyItHelps}
+                    </p>
+                  )}
+                </div>
+                <div className="flex gap-2 pt-0.5">
+                  <button
+                    onClick={() => openSupport(support)}
+                    className="flex-1 border border-chocolate/20 rounded-[12px] py-2 font-display font-semibold text-[13px] text-chocolate"
+                  >
+                    Take a look
+                  </button>
+                  <button
+                    onClick={() => dismissSupport(support)}
+                    className="flex-1 rounded-[12px] py-2 font-sans text-[13px] text-chocolate/45"
+                  >
+                    Not for me
+                  </button>
+                </div>
+              </div>
             )}
 
             {/* Footer actions */}
