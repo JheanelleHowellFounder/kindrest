@@ -28,9 +28,9 @@ const item = (
 const POOL: SupportItem[] = [
   item('r_psi',    'PSI free online support groups', ['isolation'],                    'Community', 'Free',      ['all'], true),
   item('r_village','Your Village',                   ['isolation'],                    'Community', 'Free',      ['all'], true),
-  item('r_meal',   'Meal Train',                     ['meals', 'mental load'],         'Service',   'Free',      ['all'], true),
+  item('r_meal',   'Meal Train',                     ['meals'],                        'Service',   'Free',      ['all'], true),
   item('r_harvest','Daily Harvest New Mom bundle',   ['meals'],                        'Product',   '$25 - $75', ['pregnant','newborn','infant'], false),
-  item('r_fair',   'Fair Play Deck',                 ['household/partner','mental load'],'Product', 'Under $25', ['all'], false),
+  item('r_fair',   'Fair Play Deck',                 ['household/partner'],            'Product',   'Under $25', ['all'], false),
   item('r_loop',   'Loop Engage 2',                  ['overstimulated'],               'Product',   '$25 - $75', ['all'], false),
   item('r_sunny',  'SunnyBay neck and shoulder wrap',['body tension'],                 'Product',   'Under $25', ['all'], false),
   item('r_matr',   'Matrescence (audiobook)',        ['identity'],                     'Resource',  'Free',      ['all'], false),
@@ -69,10 +69,28 @@ test('unmapped taps are dropped, not guessed at', () => {
   assert.deepEqual(taps('Feeling hopeful', 'I feel at peace'), [])
 })
 
-test('Okay mom taps "Lots to think about" gets Meal Train', () => {
+test('mental load offers nothing — the care kit answers it better', () => {
+  // Meal Train and Fair Play Deck both used to carry `mental load` as a second
+  // signal, so "Lots to think about" returned dinner. It answered "I have no
+  // food", not "my head is full". Nothing in the library genuinely answers a
+  // full head, and rec #43 — "Get one thing out of your head and onto paper" —
+  // already does, for free, in thirty seconds. Silence is the right result
+  // until a support exists that actually fits.
   const r = chooseSupport({ ...base, signals: taps('Lots to think about'), mood: 'okay' })
+  assert.equal(r, null)
+  assert.deepEqual(taps('Lots to think about'), ['mental load'], 'the tap still carries the signal')
+})
+
+test('household/partner still reaches Fair Play Deck', () => {
+  const r = chooseSupport({ ...base, signals: taps("I'm carrying it all on my own"), mood: 'okay' })
+  assert.equal(r?.name, 'Fair Play Deck')
+  assert.equal(r?.signal, 'household/partner')
+})
+
+test('meals still reaches Meal Train', () => {
+  const r = chooseSupport({ ...base, signals: taps("I haven't eaten much today"), mood: 'okay' })
   assert.equal(r?.name, 'Meal Train')
-  assert.equal(r?.signal, 'mental load')
+  assert.equal(r?.signal, 'meals')
 })
 
 test('Okay mom taps "My shoulders are tight" gets SunnyBay', () => {
@@ -153,13 +171,24 @@ test('an inactive row is never returned', () => {
 // ── Ordering ────────────────────────────────────────────────────────────────
 
 test('signal priority decides when she taps several', () => {
-  // isolation outranks mental load and body tension.
+  // isolation outranks meals and body tension.
   const r = chooseSupport({
     ...base,
-    signals: taps('I feel alone in this', 'Lots to think about', 'My shoulders are tight'),
+    signals: taps('I feel alone in this', "I haven't eaten much today", 'My shoulders are tight'),
     mood: 'okay',
   })
   assert.equal(r?.signal, 'isolation')
+})
+
+test('an unmatched higher-priority signal falls through to the next one', () => {
+  // mental load outranks body tension but has no support, so it must not
+  // swallow the turn — she still gets the heat wrap.
+  const r = chooseSupport({
+    ...base,
+    signals: taps('Lots to think about', 'My shoulders are tight'),
+    mood: 'okay',
+  })
+  assert.equal(r?.name, 'SunnyBay neck and shoulder wrap')
 })
 
 test('within a signal, Free comes before paid', () => {
