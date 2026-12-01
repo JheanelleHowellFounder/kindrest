@@ -123,5 +123,86 @@ function stageMatches(s: SupportItem, stage: string | null | undefined): boolean
   return s.stages.includes(stage)
 }
 
+
+export interface SupportHistory {
+  shownToday: boolean
+  /** Shown in the last 14 days. */
+  recent: Set<string>
+  /** Dismissed at any point, ever. */
+  dismissed: Set<string>
+}
+
+/**
+ * Readers the ordering needs. Injected so the ordering itself can be tested —
+ * including the thing that is otherwise invisible: that nothing is read at all
+ * when no tap maps to a signal.
+ */
+export interface SupportReaders {
+  /** Null when the table isn't there yet. */
+  loadHistory: () => Promise<SupportHistory | null>
+  /** Null when Airtable is unreachable. */
+  loadPool: () => Promise<SupportItem[] | null>
+  /** True when anything in the last 24h says today is not the day. */
+  checkSafety: () => Promise<boolean>
+}
+
+/**
+ * The ordering, cheapest stop first.
+ *
+ * This runs inside every care kit and usually returns null, so the cost of
+ * saying no matters more than the cost of saying yes:
+ *
+ *   1. map her taps          no IO at all
+ *   2. her history           one read, and the once-a-day rule stops most days
+ *   3. the library           cached, and picks the candidate
+ *   4. safety                two reads, in parallel, only once there is
+ *                            something to say no to
+ *
+ * Safety is last because it is the most expensive and the least often decisive
+ * — but it still gates the return. Nothing is ever handed back without it
+ * having run, and it is never skipped, including for the admin test flag.
+ */
+export async function runSupportDecision(
+  input: {
+    signals: Signal[]
+    mood: string
+    stage?: string | null
+    isSwap: boolean
+    supportTest?: boolean
+  },
+  readers: SupportReaders
+): Promise<SupportSuggestion | null> {
+  const { signals, mood, stage, isSwap, supportTest } = input
+
+  // 1 — nothing to act on, and nothing read.
+  if (isSwap) return null
+  if (signals.length === 0) return null
+
+  // 2 — her history. The once-a-day rule ends most days here.
+  const history = await readers.loadHistory()
+  if (history === null) return null
+  if (!supportTest && history.shownToday) return null
+
+  // 3 — the library, and the candidate.
+  const pool = await readers.loadPool()
+  if (pool === null) return null
+
+  const candidate = chooseSupport({
+    signals, mood, stage, pool, isSwap: false,
+    unsafe: false,                 // checked below, once there is a candidate
+    shownToday: false,             // already handled
+    recent: history.recent,
+    dismissed: history.dismissed,
+    supportTest,
+  })
+  if (!candidate) return null
+
+  // 4 — safety, last but absolute. A candidate is not an answer until this
+  //     has run and come back clean.
+  if (await readers.checkSafety()) return null
+
+  return candidate
+}
+
 /** Exported for tests only. */
 export const __test = { SIGNAL_PRIORITY, COST_ORDER, stageMatches }

@@ -12,8 +12,8 @@
  */
 
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSupportLibrary, type SupportItem } from '@/lib/airtable'
-import { chooseSupport, type SupportSuggestion } from '@/lib/support-policy'
+import { getSupportLibrary } from '@/lib/airtable'
+import { runSupportDecision, type SupportSuggestion, type SupportHistory } from '@/lib/support-policy'
 import { signalsFromLabels } from '@/lib/mock-data'
 import { assessSafety } from '@/lib/safety'
 import { dayKey, daysAgoKey, type Zone } from '@/lib/days'
@@ -36,41 +36,41 @@ export interface DecideSupportInput {
   supportTest?: boolean
 }
 
-/** The shell: gathers what the policy needs, then applies it. */
+/**
+ * The shell: binds the real readers to the ordering in support-policy.ts.
+ *
+ * Every read is lazy — the ordering decides whether to call them, and on most
+ * days it calls none.
+ */
 export async function decideSupport(
   input: DecideSupportInput
 ): Promise<SupportSuggestion | null> {
   const { userId, mood, selectedIndicators, checkinId, stage, zone, supportTest } = input
 
-  if (checkinId) return null
-  const signals = signalsFromLabels(selectedIndicators ?? [])
-  if (signals.length === 0) return null
   if (!supabaseAdmin) return null
 
-  if (await recentlyUnsafe(userId, zone)) return null
-
-  const history = await loadHistory(userId, zone)
-  if (history === null) return null          // table missing — degrade silently
-
-  let pool: SupportItem[]
-  try {
-    pool = await getSupportLibrary()
-  } catch (err) {
-    console.error('[support] library unavailable:', err instanceof Error ? err.message : err)
-    return null
-  }
-
-  return chooseSupport({
-    signals, mood, stage, pool,
-    isSwap: false,
-    unsafe: false,
-    shownToday: history.shownToday,
-    recent: history.recent,
-    dismissed: history.dismissed,
-    supportTest,
-  })
+  return runSupportDecision(
+    {
+      signals: signalsFromLabels(selectedIndicators ?? []),
+      mood,
+      stage,
+      isSwap: Boolean(checkinId),
+      supportTest,
+    },
+    {
+      loadHistory: () => loadHistory(userId, zone),
+      loadPool: async () => {
+        try {
+          return await getSupportLibrary()
+        } catch (err) {
+          console.error('[support] library unavailable:', err instanceof Error ? err.message : err)
+          return null
+        }
+      },
+      checkSafety: () => recentlyUnsafe(userId, zone),
+    }
+  )
 }
-
 
 /**
  * Anything in the last 24 hours that says today is not the day.
@@ -114,16 +114,8 @@ async function recentlyUnsafe(userId: string, zone: Zone): Promise<boolean> {
   }
 }
 
-interface History {
-  shownToday: boolean
-  /** Shown in the last 14 days. */
-  recent: Set<string>
-  /** Dismissed at any point, ever. */
-  dismissed: Set<string>
-}
-
 /** Null means the table isn't there yet — the caller then offers nothing. */
-async function loadHistory(userId: string, zone: Zone): Promise<History | null> {
+async function loadHistory(userId: string, zone: Zone): Promise<SupportHistory | null> {
   if (!supabaseAdmin) return null
 
   const since = daysAgoKey(14, zone)
@@ -147,7 +139,7 @@ async function loadHistory(userId: string, zone: Zone): Promise<History | null> 
   }
 
   const today = dayKey(new Date(), zone)
-  const history: History = { shownToday: false, recent: new Set(), dismissed: new Set() }
+  const history: SupportHistory = { shownToday: false, recent: new Set(), dismissed: new Set() }
 
   for (const row of data ?? []) {
     const day = dayKey(row.created_at as string, zone)

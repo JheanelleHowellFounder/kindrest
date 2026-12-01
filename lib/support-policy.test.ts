@@ -218,3 +218,128 @@ test('supportTest never resurrects a dismissed support', () => {
   })
   assert.equal(r, null)
 })
+
+// ── The ordering: what gets read, and when ──────────────────────────────────
+
+import { runSupportDecision, type SupportReaders } from '@/lib/support-policy'
+
+/** Readers that count their own calls, so the ordering can be proved. */
+function spyReaders(over: Partial<{
+  history: Awaited<ReturnType<SupportReaders['loadHistory']>>
+  pool: SupportItem[] | null
+  unsafe: boolean
+}> = {}) {
+  const calls = { history: 0, pool: 0, safety: 0 }
+  const readers: SupportReaders = {
+    loadHistory: async () => {
+      calls.history++
+      return over.history !== undefined
+        ? over.history
+        : { shownToday: false, recent: new Set<string>(), dismissed: new Set<string>() }
+    },
+    loadPool: async () => { calls.pool++; return over.pool !== undefined ? over.pool : POOL },
+    checkSafety: async () => { calls.safety++; return over.unsafe ?? false },
+  }
+  return { readers, calls }
+}
+
+test('no tap maps to a signal: nothing is read at all', async () => {
+  const { readers, calls } = spyReaders()
+  const r = await runSupportDecision(
+    { signals: taps('I feel clear and focused'), mood: 'good', isSwap: false },
+    readers
+  )
+  assert.equal(r, null)
+  assert.deepEqual(calls, { history: 0, pool: 0, safety: 0 }, 'no reads may happen')
+})
+
+test('a swap reads nothing either', async () => {
+  const { readers, calls } = spyReaders()
+  const r = await runSupportDecision(
+    { signals: taps('I feel alone in this'), mood: 'okay', isSwap: true },
+    readers
+  )
+  assert.equal(r, null)
+  assert.deepEqual(calls, { history: 0, pool: 0, safety: 0 })
+})
+
+test('shown today stops after the history read: no pool, no safety', async () => {
+  const { readers, calls } = spyReaders({
+    history: { shownToday: true, recent: new Set(), dismissed: new Set() },
+  })
+  const r = await runSupportDecision(
+    { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false },
+    readers
+  )
+  assert.equal(r, null)
+  assert.equal(calls.history, 1)
+  assert.equal(calls.pool, 0, 'the library must not be fetched')
+  assert.equal(calls.safety, 0, 'safety is the expensive read; skip it when there is nothing to say no to')
+})
+
+test('no candidate stops before safety', async () => {
+  // Overwhelmed + overstimulated: Loop is the only match and is not hard-day OK.
+  const { readers, calls } = spyReaders()
+  const r = await runSupportDecision(
+    { signals: taps("I'm touched out"), mood: 'overwhelmed', isSwap: false },
+    readers
+  )
+  assert.equal(r, null)
+  assert.equal(calls.pool, 1)
+  assert.equal(calls.safety, 0)
+})
+
+test('safety runs before any support is returned, and can still veto', async () => {
+  const { readers, calls } = spyReaders({ unsafe: true })
+  const r = await runSupportDecision(
+    { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false },
+    readers
+  )
+  assert.equal(r, null, 'a candidate existed, and safety vetoed it')
+  assert.equal(calls.safety, 1, 'safety must have run')
+})
+
+test('a returned support has always been through safety', async () => {
+  const { readers, calls } = spyReaders()
+  const r = await runSupportDecision(
+    { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false },
+    readers
+  )
+  assert.ok(r, 'expected a support')
+  assert.equal(calls.safety, 1)
+  assert.deepEqual(calls, { history: 1, pool: 1, safety: 1 }, 'exactly one of each, no more')
+})
+
+test('supportTest does not skip safety in the ordering either', async () => {
+  const { readers, calls } = spyReaders({
+    history: { shownToday: true, recent: new Set(), dismissed: new Set() },
+    unsafe: true,
+  })
+  const r = await runSupportDecision(
+    { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false, supportTest: true },
+    readers
+  )
+  assert.equal(r, null)
+  assert.equal(calls.safety, 1, 'the test flag skipped once-a-day, so safety still had to run')
+})
+
+test('a missing support_suggestions table stops before the library', async () => {
+  const { readers, calls } = spyReaders({ history: null })
+  const r = await runSupportDecision(
+    { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false },
+    readers
+  )
+  assert.equal(r, null)
+  assert.equal(calls.pool, 0)
+  assert.equal(calls.safety, 0)
+})
+
+test('an unreachable library stops before safety', async () => {
+  const { readers, calls } = spyReaders({ pool: null })
+  const r = await runSupportDecision(
+    { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false },
+    readers
+  )
+  assert.equal(r, null)
+  assert.equal(calls.safety, 0)
+})
