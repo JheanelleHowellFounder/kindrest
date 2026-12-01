@@ -83,6 +83,7 @@ interface AirtableRecFields {
 const REVALIDATE_SECONDS: Record<string, number> = {
   'Care Kit Lines': 60,
   'Rest Card Squares': 60,
+  'Support Library': 60,
 }
 const DEFAULT_REVALIDATE_SECONDS = 600
 
@@ -282,6 +283,73 @@ export const getCareKitLines = cache(async (): Promise<CareKitLine[]> => {
       // mood and heart lines belong to a mood; hard-day and bingo lines don't
       (l.type === 'done' || l.type === 'leaving' ||
        l.type === 'bingo_headline' || l.type === 'bingo_detail' || !!l.mood))
+})
+
+interface AirtableSupportFields {
+  Name?: string
+  Signals?: string[]
+  Kind?: string
+  Mode?: string
+  Cost?: string
+  Stage?: string[]
+  'Hard day OK'?: boolean
+  active?: boolean
+  'Clinical Review'?: boolean
+  Link?: string
+  'Why it helps'?: string
+  Notes?: string
+}
+
+export interface SupportItem {
+  /** The Airtable record id. Stable, and what support_suggestions stores. */
+  id: string
+  name: string
+  signals: string[]
+  kind: string
+  mode: string
+  cost: string | null
+  stages: string[]
+  hardDayOk: boolean
+  clinicalReview: boolean
+  link: string | null
+  whyItHelps: string | null
+}
+
+/**
+ * The Support Library.
+ *
+ * `active: r.fields.active === true` with **no probe**, unlike
+ * getRestCardSquares and getCareKitLines. Those two ask whether any row carries
+ * the field, so that a table predating the column still works — which means an
+ * untouched table reads as all-active.
+ *
+ * That default is wrong here. A row in this table is unreviewed until a human
+ * says otherwise, and some of them are clinical. Absent must mean hidden, and
+ * the only way to guarantee that is to never infer. A missing tick is always
+ * hidden, including on the day the column is added.
+ *
+ * Rows without a name or a link are dropped too: there is nothing to show her
+ * and nowhere to send her.
+ */
+export const getSupportLibrary = cache(async (): Promise<SupportItem[]> => {
+  const records = await fetchTable<AirtableSupportFields>('Support Library')
+
+  return records
+    .filter(r => r.fields.active === true)
+    .map(r => ({
+      id: r.id,
+      name: (r.fields.Name ?? '').trim(),
+      signals: (r.fields.Signals ?? []).map(s => s.trim()),
+      kind: (r.fields.Kind ?? '').trim(),
+      mode: (r.fields.Mode ?? '').trim(),
+      cost: r.fields.Cost?.trim() || null,
+      stages: (r.fields.Stage ?? []).map(s => s.trim()),
+      hardDayOk: r.fields['Hard day OK'] === true,
+      clinicalReview: r.fields['Clinical Review'] === true,
+      link: r.fields.Link?.trim() || null,
+      whyItHelps: r.fields['Why it helps']?.trim() || null,
+    }))
+    .filter(s => s.name && s.link && s.signals.length > 0)
 })
 
 export const getMoods = cache(async () => {

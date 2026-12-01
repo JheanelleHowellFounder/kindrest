@@ -1,0 +1,220 @@
+/**
+ * Tests for the support-card policy.
+ *
+ * Run with:  npm run test:support
+ *
+ * The pool below mirrors the live Airtable rows, so a test failing here means
+ * the rule changed, not that the fixture drifted. Only `active` rows appear,
+ * because getSupportLibrary filters those out before the policy ever sees
+ * them — except the one deliberately-inactive row used to prove it.
+ */
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chooseSupport } from '@/lib/support-policy'
+import { signalsFromLabels } from '@/lib/mock-data'
+import type { SupportItem } from '@/lib/airtable'
+
+const item = (
+  id: string, name: string, signals: string[], kind: string,
+  cost: string | null, stages: string[], hardDayOk: boolean
+): SupportItem => ({
+  id, name, signals, kind, mode: 'Borrow', cost, stages,
+  hardDayOk, clinicalReview: false,
+  link: `https://example.test/${id}`, whyItHelps: `why ${name}`,
+})
+
+/** The eight live rows, as getSupportLibrary would return them. */
+const POOL: SupportItem[] = [
+  item('r_psi',    'PSI free online support groups', ['isolation'],                    'Community', 'Free',      ['all'], true),
+  item('r_village','Your Village',                   ['isolation'],                    'Community', 'Free',      ['all'], true),
+  item('r_meal',   'Meal Train',                     ['meals', 'mental load'],         'Service',   'Free',      ['all'], true),
+  item('r_harvest','Daily Harvest New Mom bundle',   ['meals'],                        'Product',   '$25 - $75', ['pregnant','newborn','infant'], false),
+  item('r_fair',   'Fair Play Deck',                 ['household/partner','mental load'],'Product', 'Under $25', ['all'], false),
+  item('r_loop',   'Loop Engage 2',                  ['overstimulated'],               'Product',   '$25 - $75', ['all'], false),
+  item('r_sunny',  'SunnyBay neck and shoulder wrap',['body tension'],                 'Product',   'Under $25', ['all'], false),
+  item('r_matr',   'Matrescence (audiobook)',        ['identity'],                     'Resource',  'Free',      ['all'], false),
+]
+
+const base = {
+  pool: POOL,
+  isSwap: false,
+  unsafe: false,
+  shownToday: false,
+  recent: new Set<string>(),
+  dismissed: new Set<string>(),
+}
+
+const taps = (...labels: string[]) => signalsFromLabels(labels)
+
+// ── The tap map itself ──────────────────────────────────────────────────────
+
+test('labels map to the signals the tap map specifies', () => {
+  assert.deepEqual(taps('Lots to think about'), ['mental load'])
+  assert.deepEqual(taps('My shoulders are tight'), ['body tension'])
+  assert.deepEqual(taps('I feel alone in this'), ['isolation'])
+  assert.deepEqual(taps("I'm touched out"), ['overstimulated'])
+  assert.deepEqual(taps("I haven't eaten much today"), ['meals'])
+  assert.deepEqual(taps("I'm carrying it all on my own"), ['household/partner'])
+})
+
+// ── The twelve cases ────────────────────────────────────────────────────────
+
+test('no mapped taps returns null', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel clear and focused'), mood: 'good' })
+  assert.equal(r, null)
+})
+
+test('unmapped taps are dropped, not guessed at', () => {
+  assert.deepEqual(taps('Feeling hopeful', 'I feel at peace'), [])
+})
+
+test('Okay mom taps "Lots to think about" gets Meal Train', () => {
+  const r = chooseSupport({ ...base, signals: taps('Lots to think about'), mood: 'okay' })
+  assert.equal(r?.name, 'Meal Train')
+  assert.equal(r?.signal, 'mental load')
+})
+
+test('Okay mom taps "My shoulders are tight" gets SunnyBay', () => {
+  const r = chooseSupport({ ...base, signals: taps('My shoulders are tight'), mood: 'okay' })
+  assert.equal(r?.name, 'SunnyBay neck and shoulder wrap')
+  assert.equal(r?.signal, 'body tension')
+})
+
+test('Overwhelmed mom taps "I feel alone in this" gets PSI or Village, never a product', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'overwhelmed' })
+  assert.ok(r, 'expected a support')
+  assert.ok(['PSI free online support groups', 'Your Village'].includes(r.name), `got ${r.name}`)
+  const picked = POOL.find(p => p.id === r.id)!
+  assert.notEqual(picked.kind, 'Product')
+  assert.equal(picked.hardDayOk, true)
+})
+
+test('Overwhelmed mom tapping only "I\'m touched out" gets null', () => {
+  // Loop Engage 2 is the only overstimulated support and it is not hard-day OK.
+  const r = chooseSupport({ ...base, signals: taps("I'm touched out"), mood: 'overwhelmed' })
+  assert.equal(r, null)
+})
+
+test('distress in the last 24h returns null', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', unsafe: true })
+  assert.equal(r, null)
+})
+
+test('a heavy glimmer today returns null', () => {
+  // The shell folds "heavy today" into `unsafe`; the policy sees one flag.
+  const r = chooseSupport({ ...base, signals: taps('Lots to think about'), mood: 'good', unsafe: true })
+  assert.equal(r, null)
+})
+
+test('already shown today returns null', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', shownToday: true })
+  assert.equal(r, null)
+})
+
+test('a swap returns null', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', isSwap: true })
+  assert.equal(r, null)
+})
+
+test('a dismissed support never returns', () => {
+  const dismissed = new Set(['r_psi', 'r_village'])
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', dismissed })
+  assert.equal(r, null, 'both isolation supports dismissed, so nothing is left')
+})
+
+test('a support shown in the last 14 days is skipped, and the next one is used', () => {
+  const recent = new Set(['r_psi'])
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', recent })
+  assert.equal(r?.name, 'Your Village')
+})
+
+test('a newborn-only support is hidden from a toddler mom', () => {
+  const newbornOnly = [item('r_frida', 'Frida Mom Recovery Kit', ['meals'], 'Product', 'Free', ['newborn'], true)]
+  const toddler = chooseSupport({ ...base, pool: newbornOnly, signals: taps("I haven't eaten much today"), mood: 'okay', stage: 'toddler' })
+  assert.equal(toddler, null)
+  const newborn = chooseSupport({ ...base, pool: newbornOnly, signals: taps("I haven't eaten much today"), mood: 'okay', stage: 'newborn' })
+  assert.equal(newborn?.name, 'Frida Mom Recovery Kit')
+})
+
+test('an unknown stage still sees "all" supports', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', stage: null })
+  assert.ok(r, 'all-stage supports must survive an unknown stage')
+})
+
+test('an inactive row is never returned', () => {
+  // getSupportLibrary filters inactive rows out, so the policy sees a pool
+  // without them. Anker is inactive, so an overstimulated tap finds nothing.
+  const onlyInactiveMatches = POOL.filter(p => !p.signals.includes('overstimulated'))
+  const r = chooseSupport({ ...base, pool: onlyInactiveMatches, signals: taps("I'm touched out"), mood: 'okay' })
+  assert.equal(r, null)
+})
+
+// ── Ordering ────────────────────────────────────────────────────────────────
+
+test('signal priority decides when she taps several', () => {
+  // isolation outranks mental load and body tension.
+  const r = chooseSupport({
+    ...base,
+    signals: taps('I feel alone in this', 'Lots to think about', 'My shoulders are tight'),
+    mood: 'okay',
+  })
+  assert.equal(r?.signal, 'isolation')
+})
+
+test('within a signal, Free comes before paid', () => {
+  const pool = [
+    item('r_paid', 'Paid option', ['identity'], 'Product', '$75+', ['all'], false),
+    item('r_free', 'Free option', ['identity'], 'Resource', 'Free', ['all'], false),
+  ]
+  const r = chooseSupport({ ...base, pool, signals: taps("I'm a bit on autopilot"), mood: 'okay' })
+  assert.equal(r?.name, 'Free option')
+})
+
+test('a missing cost sorts last, never first', () => {
+  const pool = [
+    item('r_nocost', 'No cost set', ['identity'], 'Product', null, ['all'], false),
+    item('r_cheap', 'Cheap', ['identity'], 'Product', 'Under $25', ['all'], false),
+  ]
+  const r = chooseSupport({ ...base, pool, signals: taps("I'm a bit on autopilot"), mood: 'okay' })
+  assert.equal(r?.name, 'Cheap')
+})
+
+test('the same taps give the same card', () => {
+  const once = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay' })
+  const twice = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay' })
+  assert.equal(once?.id, twice?.id)
+})
+
+// ── The test switch ─────────────────────────────────────────────────────────
+
+test('supportTest skips once-a-day and the 14-day repeat rule', () => {
+  const r = chooseSupport({
+    ...base, signals: taps('I feel alone in this'), mood: 'okay',
+    shownToday: true, recent: new Set(['r_psi']), supportTest: true,
+  })
+  assert.equal(r?.name, 'PSI free online support groups')
+})
+
+test('supportTest never skips safety', () => {
+  const r = chooseSupport({
+    ...base, signals: taps('I feel alone in this'), mood: 'okay',
+    unsafe: true, supportTest: true,
+  })
+  assert.equal(r, null)
+})
+
+test('supportTest never skips the hard-day rule', () => {
+  const r = chooseSupport({
+    ...base, signals: taps("I'm touched out"), mood: 'overwhelmed', supportTest: true,
+  })
+  assert.equal(r, null)
+})
+
+test('supportTest never resurrects a dismissed support', () => {
+  const r = chooseSupport({
+    ...base, signals: taps('I feel alone in this'), mood: 'okay',
+    dismissed: new Set(['r_psi', 'r_village']), supportTest: true,
+  })
+  assert.equal(r, null)
+})

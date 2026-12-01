@@ -49,6 +49,24 @@ export interface Mood {
   ui_description: string
 }
 
+/**
+ * What a tap points to, for the support card.
+ *
+ * Deliberately separate from `regulation_type`, which steers recommendation
+ * scoring. A tap can be Physical and still point at `meals`.
+ */
+export type SupportSignal =
+  | 'overstimulated'
+  | 'sleep'
+  | 'body tension'
+  | 'body recovery'
+  | 'feeding pain'
+  | 'mental load'
+  | 'household/partner'
+  | 'meals'
+  | 'isolation'
+  | 'identity'
+
 export interface Indicator {
   id: string
   indicator_id: number
@@ -57,6 +75,8 @@ export interface Indicator {
   regulation_type: RegulationType
   description: string
   emoji: string
+  /** null where the tap points at nothing we can offer support for. */
+  signal: SupportSignal | null
 }
 
 export interface Recommendation {

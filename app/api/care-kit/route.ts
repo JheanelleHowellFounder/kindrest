@@ -39,6 +39,9 @@ import { pickTopN, getMoodPhase } from '@/lib/recommendation-engine'
 import { supabaseAdmin } from '@/lib/supabase'
 import { requireUser } from '@/lib/auth-server'
 import { recordCheckin } from '@/lib/checkins'
+import { decideSupport } from '@/lib/support-decision'
+import { getUserZone } from '@/lib/user-timezone'
+import { ADMIN_EMAILS } from '@/lib/admin'
 import type { RegulationType, Recommendation } from '@/lib/types'
 
 /** On these days she sees two cards instead of three. Choosing is its own load. */
@@ -56,6 +59,7 @@ export async function POST(req: NextRequest) {
       userId,
       excludedIds = [],
       checkinId = null,
+      supportTest = false,
     } = body as {
       mood: string
       timeAvailable: string
@@ -65,6 +69,7 @@ export async function POST(req: NextRequest) {
       userId?: string
       excludedIds?: number[]
       checkinId?: string | null
+      supportTest?: boolean
     }
 
     if (!mood || !timeAvailable) {
@@ -210,11 +215,42 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // ── Step 7: One piece of outside support, or nothing ────────────────────
+    // After scoring, and never instead of it. Records nothing: a row in
+    // support_suggestions means the card reached her screen, which only the
+    // client can say. Non-fatal by construction — any failure returns null.
+    let support = null
+    if (userId) {
+      try {
+        // The test flag skips the once-a-day and 14-day rules, never safety.
+        // Verified against the signed-in caller, not the request body.
+        let allowTest = false
+        if (supportTest) {
+          const requester = await requireUser(req)
+          allowTest = !!requester && ADMIN_EMAILS.includes(requester.email ?? '')
+        }
+
+        const zone = await getUserZone(userId)
+        support = await decideSupport({
+          userId,
+          mood,
+          selectedIndicators,
+          checkinId,
+          stage: await getStage(userId),
+          zone,
+          supportTest: allowTest,
+        })
+      } catch (err) {
+        console.error('[care-kit] support decision failed:', err instanceof Error ? err.message : err)
+      }
+    }
+
     return NextResponse.json({
       recommendations,
       header,
       people,
       showedUp,
+      support,
       checkinId: checkin.id,
       isNewCheckin: checkin.isNew,
     })
@@ -306,4 +342,16 @@ function peopleLines(
   return Object.fromEntries(
     recs.filter(r => r.category === 'Connection').map(r => [r.rec_id, line])
   )
+}
+
+/** Her motherhood stage, for stage-gated supports. Null when unknown. */
+async function getStage(userId: string): Promise<string | null> {
+  if (!supabaseAdmin) return null
+  const { data, error } = await supabaseAdmin
+    .from('user_profiles')
+    .select('motherhood_stage')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) return null
+  return (data?.motherhood_stage as string | null) ?? null
 }
