@@ -91,7 +91,10 @@ export function chooseSupport(input: {
   const eligible = pool.filter(s => {
     if (hardDay && !s.hardDayOk) return false
     if (!stageMatches(s, stage)) return false
-    if (dismissed.has(s.id)) return false
+    // Test mode ignores dismissed too. Without that, testing poisons itself:
+    // tapping "Not for me" to check the button removes that support forever,
+    // and after a handful of passes there is nothing left to test with.
+    if (!supportTest && dismissed.has(s.id)) return false
     if (!supportTest && recent.has(s.id)) return false
     return s.signals.some(sig => signals.includes(sig as Signal))
   })

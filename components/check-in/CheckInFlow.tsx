@@ -72,6 +72,21 @@ const MOOD_TO_LABEL: Record<string, string> = Object.fromEntries(
 
 export function CheckInFlow() {
   const router = useRouter()
+
+  /**
+   * Test mode: /check-in?supportTest=1
+   *
+   * Skips once-a-day, the 14-day repeat and dismissed, so every scenario can
+   * be tried in one sitting instead of one a day. Never skips safety or the
+   * hard-day rule, and the server verifies the caller is an admin before
+   * honouring it — the flag alone proves nothing.
+   *
+   * Read from the URL rather than always-on for admins, so testing is a choice
+   * and the real behaviour is still what an admin sees by default.
+   */
+  const supportTest =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('supportTest') === '1'
   const { user, loading: authLoading } = useAuth()
   const userId = user?.id
 
@@ -195,6 +210,7 @@ export function CheckInFlow() {
           emotionalIndicators,
           // null on a new check-in; the current one on "Something else"
           checkinId: reuseCheckinId,
+          supportTest,
           // On retry, skip the regulation-type pre-filter so the pool widens
           // to all recs for the current phase — avoids the same 3 coming back.
           regulationTypes: broaden ? [] : getRegulationTypes(),
@@ -887,9 +903,18 @@ export function CheckInFlow() {
                 leaving moment — that is an overlay shown on her way out. */}
             {support && !supportDismissed && (
               <div className="bg-cream border border-beige rounded-2xl p-4 space-y-2.5">
-                <p className="font-display font-semibold text-[11px] uppercase tracking-[0.14em] text-chocolate/40">
-                  A little support, if you want it
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-display font-semibold text-[11px] uppercase tracking-[0.14em] text-chocolate/40">
+                    A little support, if you want it
+                  </p>
+                  {/* So a card that only appeared because the rules were off is
+                      never mistaken for one a mother would actually see. */}
+                  {supportTest && (
+                    <span className="font-display font-semibold text-[9.5px] uppercase tracking-[0.1em] text-mustard border border-mustard/40 rounded-full px-2 py-0.5 flex-shrink-0">
+                      test mode
+                    </span>
+                  )}
+                </div>
                 <div>
                   <p className="font-display font-semibold text-[15px] text-chocolate leading-snug">
                     {support.name}

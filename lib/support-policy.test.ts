@@ -261,10 +261,22 @@ test('supportTest never skips the hard-day rule', () => {
   assert.equal(r, null)
 })
 
-test('supportTest never resurrects a dismissed support', () => {
+test('supportTest does resurrect a dismissed support, on purpose', () => {
+  // Changed deliberately. Without it, testing poisons itself: tapping "Not for
+  // me" once to check the button removes that support forever, and after a few
+  // passes there is nothing left to test with. Test mode is already gated on
+  // an admin session verified server-side.
   const r = chooseSupport({
     ...base, signals: taps('I feel alone in this'), mood: 'okay',
     dismissed: new Set(['r_psi', 'r_village']), supportTest: true,
+  })
+  assert.ok(r, 'test mode ignores dismissed')
+})
+
+test('a dismissed support still never returns in normal use', () => {
+  const r = chooseSupport({
+    ...base, signals: taps('I feel alone in this'), mood: 'okay',
+    dismissed: new Set(['r_psi', 'r_village']),
   })
   assert.equal(r, null)
 })
