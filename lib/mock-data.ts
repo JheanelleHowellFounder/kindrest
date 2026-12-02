@@ -53,11 +53,11 @@ export const MENTAL_INDICATORS: Indicator[] = [
   { id: 'm15', indicator_id: 15, mood_label: 'Off', label: 'I feel behind on everything', regulation_type: 'Mental', description: '', emoji: '📋', signal: 'mental load' },
   { id: 'm16', indicator_id: 16, mood_label: 'Off', label: 'Anxious thoughts keep coming', regulation_type: 'Mental', description: '', emoji: '💭', signal: null },
   { id: 'm17', indicator_id: 17, mood_label: 'Off', label: 'I can\'t seem to slow my mind down', regulation_type: 'Mental', description: '', emoji: '🌀', signal: 'overstimulated' },
-  { id: 'm18', indicator_id: 18, mood_label: 'Off', label: 'Second-guessing everything', regulation_type: 'Mental', description: '', emoji: '🤔', signal: null },
+  { id: 'm18', indicator_id: 18, mood_label: 'Off', label: 'Second-guessing everything', regulation_type: 'Mental', description: '', emoji: '🤔', signal: 'mental load' },
 
   // Overwhelmed (Struggling)
-  { id: 'm19', indicator_id: 19, mood_label: 'Struggling', label: 'Mind feels foggy', regulation_type: 'Mental', description: '', emoji: '🌫️', signal: 'sleep' },
-  { id: 'm20', indicator_id: 20, mood_label: 'Struggling', label: 'I can\'t think clearly', regulation_type: 'Mental', description: '', emoji: '😵', signal: null },
+  { id: 'm19', indicator_id: 19, mood_label: 'Struggling', label: 'Mind feels foggy', regulation_type: 'Mental', description: '', emoji: '🌫️', signal: 'mental load' },
+  { id: 'm20', indicator_id: 20, mood_label: 'Struggling', label: 'I can\'t think clearly', regulation_type: 'Mental', description: '', emoji: '😵', signal: 'mental load' },
   { id: 'm21', indicator_id: 21, mood_label: 'Struggling', label: 'Overwhelmed by decisions', regulation_type: 'Mental', description: '', emoji: '🌀', signal: 'mental load' },
   { id: 'm22', indicator_id: 22, mood_label: 'Struggling', label: 'I\'m completely on autopilot', regulation_type: 'Identity', description: '', emoji: '🔄', signal: 'identity' },
   { id: 'm23', indicator_id: 23, mood_label: 'Struggling', label: 'I can\'t remember the last time I felt on top of things', regulation_type: 'Mental', description: '', emoji: '📋', signal: 'mental load' },
@@ -80,7 +80,7 @@ export const PHYSICAL_INDICATORS: Indicator[] = [
   { id: 'p9',  indicator_id: 38, mood_label: 'Okay', label: 'Sleep was alright', regulation_type: 'Physical', description: '', emoji: '🌙', signal: null },
   { id: 'p10', indicator_id: 39, mood_label: 'Okay', label: 'Body feels neutral', regulation_type: 'Physical', description: '', emoji: '😌', signal: null },
   { id: 'p11', indicator_id: 40, mood_label: 'Okay', label: 'Carrying some tension', regulation_type: 'Physical', description: '', emoji: '😤', signal: null },
-  { id: 'p12', indicator_id: 41, mood_label: 'Okay', label: 'A bit tired but managing', regulation_type: 'Physical', description: '', emoji: '😐', signal: null },
+  { id: 'p12', indicator_id: 41, mood_label: 'Okay', label: 'A bit tired but managing', regulation_type: 'Physical', description: '', emoji: '😐', signal: 'body tension' },
   { id: 'p13', indicator_id: 42, mood_label: 'Okay', label: 'My shoulders are tight', regulation_type: 'Physical', description: '', emoji: '🤔', signal: 'body tension' },
 
   // Struggling (Off)
@@ -88,7 +88,7 @@ export const PHYSICAL_INDICATORS: Indicator[] = [
   { id: 'p15', indicator_id: 44, mood_label: 'Off', label: 'Tired but still functioning', regulation_type: 'Physical', description: '', emoji: '😔', signal: 'sleep' },
   { id: 'p16', indicator_id: 45, mood_label: 'Off', label: 'Haven\'t slept enough', regulation_type: 'Physical', description: '', emoji: '🪫', signal: 'sleep' },
   { id: 'p17', indicator_id: 46, mood_label: 'Off', label: 'I\'m touched out', regulation_type: 'Physical', description: '', emoji: '😩', signal: 'overstimulated' },
-  { id: 'p18', indicator_id: 47, mood_label: 'Off', label: 'Headache or physical discomfort', regulation_type: 'Physical', description: '', emoji: '🤕', signal: null },
+  { id: 'p18', indicator_id: 47, mood_label: 'Off', label: 'Headache or physical discomfort', regulation_type: 'Physical', description: '', emoji: '🤕', signal: 'body tension' },
 
   // Overwhelmed (Struggling)
   { id: 'p19', indicator_id: 48, mood_label: 'Struggling', label: 'Running on empty', regulation_type: 'Physical', description: '', emoji: '🪫', signal: 'meals' },
@@ -125,14 +125,14 @@ export const EMOTIONAL_INDICATORS: Indicator[] = [
   { id: 'e17', indicator_id: 76, mood_label: 'Off', label: 'I feel a bit disconnected', regulation_type: 'Relational', description: '', emoji: '💧', signal: 'isolation' },
   { id: 'e18', indicator_id: 77, mood_label: 'Off', label: 'Feeling unseen or unheard', regulation_type: 'Relational', description: '', emoji: '😔', signal: 'isolation' },
   { id: 'e19', indicator_id: 78, mood_label: 'Off', label: 'Carrying some sadness', regulation_type: 'Emotional', description: '', emoji: '💧', signal: null },
-  { id: 'e20', indicator_id: 79, mood_label: 'Off', label: 'Frustrated and not sure why', regulation_type: 'Emotional', description: '', emoji: '😤', signal: null },
+  { id: 'e20', indicator_id: 79, mood_label: 'Off', label: 'Frustrated and not sure why', regulation_type: 'Emotional', description: '', emoji: '😤', signal: 'mental load' },
 
   // Overwhelmed (Struggling)
-  { id: 'e21', indicator_id: 80, mood_label: 'Struggling', label: 'Emotionally depleted', regulation_type: 'Emotional', description: '', emoji: '💧', signal: null },
+  { id: 'e21', indicator_id: 80, mood_label: 'Struggling', label: 'Emotionally depleted', regulation_type: 'Emotional', description: '', emoji: '💧', signal: 'isolation' },
   { id: 'e22', indicator_id: 81, mood_label: 'Struggling', label: 'I feel alone in this', regulation_type: 'Relational', description: '', emoji: '😔', signal: 'isolation' },
   { id: 'e23', indicator_id: 82, mood_label: 'Struggling', label: 'I feel disconnected from myself', regulation_type: 'Identity', description: '', emoji: '🌫️', signal: 'identity' },
-  { id: 'e24', indicator_id: 83, mood_label: 'Struggling', label: 'I\'m overwhelmed and tearful', regulation_type: 'Emotional', description: '', emoji: '😢', signal: null },
-  { id: 'e25', indicator_id: 84, mood_label: 'Struggling', label: 'I feel like I\'m failing', regulation_type: 'Emotional', description: '', emoji: '💔', signal: null },
+  { id: 'e24', indicator_id: 83, mood_label: 'Struggling', label: 'I\'m overwhelmed and tearful', regulation_type: 'Emotional', description: '', emoji: '😢', signal: 'mental load' },
+  { id: 'e25', indicator_id: 84, mood_label: 'Struggling', label: 'I feel like I\'m failing', regulation_type: 'Emotional', description: '', emoji: '💔', signal: 'identity' },
 ]
 
 export const RECOMMENDATIONS: Recommendation[] = [

@@ -9,7 +9,8 @@
     "lint": "next lint",
     "audit": "node scripts/audit.mjs",
     "audit:local": "node scripts/audit.mjs --local",
-    "test:support": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/support-policy.test.ts"
+    "test:support": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/support-policy.test.ts",
+    "tapmap": "node scripts/tap-map.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",

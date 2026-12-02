@@ -1,0 +1,93 @@
+# The plan, revised — 1 December 2026
+
+Supersedes the earlier sequencing. Written down because it changed for a
+reason, and the reason matters more than the steps.
+
+---
+
+## What changed, and why
+
+The support card was going to be the thing that heard her. That was wrong.
+
+**The care kit should hear her, because it already has the better content.** 63
+recommendations, her own people's names, free, instant, already written. The
+support card has 17 rows that mostly point outside the app.
+
+The proof was sleep. A mother taps *"Haven't slept enough"* and the right
+answer is not a product — it is **#26 "Ask for help with one task"** with
+*"Maya or Tasha might be good for this"* underneath it. Both halves already
+exist: `peopleLines()` in `app/api/care-kit/route.ts:330` injects her circle's
+names onto any Connection rec, rotating so it never fixates on one person.
+
+**The gap is routing, not capability.** The care kit scores on regulation
+phase, regulation type and capacity. It never sees the signals. So a tap that
+says something specific reaches the right rec only by luck.
+
+---
+
+## The order
+
+### 1. The tap-map viewer — first, and blocking
+
+The mapping lives in `lib/mock-data.ts`, 71 rows of TypeScript with the signal
+at the end of each line. The founder cannot read it, which means every mapping
+decision so far has been approved unseen. `docs/work-b-taps.md` was written by
+hand on 1 December and was stale within a day.
+
+A generated view, regenerated from the source, so it cannot drift:
+
+- `docs/tap-map.md` — every tap by signal, with mood and screen, and what each
+  signal currently resolves to
+- `docs/tap-map.csv` — the same, paste-able into Airtable or Notion to mark up
+
+Nothing else should go before this.
+
+### 2. Signals into care kit scoring
+
+The one engine that hears her. A tapped signal boosts the recommendations that
+answer it:
+
+| Signal | Should reach |
+|---|---|
+| sleep | #26 Ask for help with one task, with her people's names |
+| mental load | #43 Get one thing out of your head and onto paper |
+| isolation | the Connection recs, with her people's names |
+| body tension | the physical release recs |
+
+A scoring change, not a new system. It makes the care kit specific to what she
+just said, which is the thing it has never done.
+
+### 3. The support card shrinks
+
+Once the kit answers properly, the card should only carry what Kindrest
+genuinely cannot do itself: a product, a group, a provider. It already returns
+null most check-ins; after step 2 it should return null more often and be
+better when it doesn't.
+
+**Dropped from the plan:** the "Your Journal" support row. Once the kit routes
+`mental load` to #43, a card saying the same thing is the app repeating itself.
+
+### 4. Asks — the real pillar-three build
+
+Sleep, household/partner and the brain-dump idea all point at the same missing
+thing: she cannot ask her village for anything. The Village is receive-only —
+a share link and a list of notes. Until that changes, any card telling her to
+reach out is half a promise.
+
+---
+
+## Two corrections worth keeping
+
+**It is a join, not RAG.** The signals, recs, people, Rest Card themes and
+Airtable tables are already structured. They need connecting, not retrieving
+and summarising. Ordinary deterministic code, testable, and incapable of
+inventing a sentence — which matters in a product where the founder writes
+every word a mother reads.
+
+**It is memory, not a second brain.** A second brain is a system she
+maintains, and a mother who cannot finish a thought will not maintain one.
+Kindrest already knows her stage, her people, her moods, what she marked done,
+which squares she ticked, what she wrote — and she filled none of it in as
+homework. It accumulated from use.
+
+> Kindrest remembers, so she does not have to hold it all.

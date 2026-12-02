@@ -34,6 +34,8 @@ const POOL: SupportItem[] = [
   item('r_loop',   'Loop Engage 2',                  ['overstimulated'],               'Product',   '$25 - $75', ['all'], false),
   item('r_sunny',  'SunnyBay neck and shoulder wrap',['body tension'],                 'Product',   'Under $25', ['all'], false),
   item('r_matr',   'Matrescence (audiobook)',        ['identity'],                     'Resource',  'Free',      ['all'], false),
+  item('r_journal','Your Journal',                   ['mental load'],                  'Resource',  'Free',      ['all'], true),
+  item('r_ask',    'Ask your village',               ['sleep'],                        'Community', 'Free',      ['all'], true),
 ]
 
 const base = {
@@ -69,16 +71,34 @@ test('unmapped taps are dropped, not guessed at', () => {
   assert.deepEqual(taps('Feeling hopeful', 'I feel at peace'), [])
 })
 
-test('mental load offers nothing — the care kit answers it better', () => {
-  // Meal Train and Fair Play Deck both used to carry `mental load` as a second
-  // signal, so "Lots to think about" returned dinner. It answered "I have no
-  // food", not "my head is full". Nothing in the library genuinely answers a
-  // full head, and rec #43 — "Get one thing out of your head and onto paper" —
-  // already does, for free, in thirty seconds. Silence is the right result
-  // until a support exists that actually fits.
+test('mental load reaches the journal', () => {
+  // This reversed a previous decision, on purpose. The argument for silence was
+  // that the care kit answers a full head better with rec #43 — true, but that
+  // routing does not exist yet, so in practice she got nothing. If the answer
+  // is a tool inside Kindrest, the card says so rather than hoping a rec
+  // surfaces.
   const r = chooseSupport({ ...base, signals: taps('Lots to think about'), mood: 'okay' })
-  assert.equal(r, null)
-  assert.deepEqual(taps('Lots to think about'), ['mental load'], 'the tap still carries the signal')
+  assert.equal(r?.name, 'Your Journal')
+  assert.equal(r?.signal, 'mental load')
+})
+
+test('sleep reaches her village, and never on a product', () => {
+  const r = chooseSupport({ ...base, signals: taps("Haven't slept enough"), mood: 'struggling' })
+  assert.equal(r?.name, 'Ask your village')
+  assert.equal(r?.signal, 'sleep')
+})
+
+test('an exhausted mother on her hardest day still gets it', () => {
+  const r = chooseSupport({ ...base, signals: taps('Body is exhausted'), mood: 'overwhelmed' })
+  assert.equal(r?.name, 'Ask your village')
+})
+
+test('Meal Train still never answers a full head', () => {
+  // The original bug: Meal Train carried `mental load` as a second signal and
+  // won on being free, so "my head is full" returned dinner. Untagging it was
+  // correct and stays correct now that the journal is there.
+  const r = chooseSupport({ ...base, signals: taps('Lots to think about'), mood: 'okay' })
+  assert.notEqual(r?.name, 'Meal Train')
 })
 
 test('household/partner still reaches Fair Play Deck', () => {
@@ -181,11 +201,12 @@ test('signal priority decides when she taps several', () => {
 })
 
 test('an unmatched higher-priority signal falls through to the next one', () => {
-  // mental load outranks body tension but has no support, so it must not
-  // swallow the turn — she still gets the heat wrap.
+  // feeding pain outranks nothing here and has no support in the pool, so it
+  // must not swallow the turn — she still gets the heat wrap.
+  const noFeeding = POOL.filter(p => !p.signals.includes('feeding pain'))
   const r = chooseSupport({
-    ...base,
-    signals: taps('Lots to think about', 'My shoulders are tight'),
+    ...base, pool: noFeeding,
+    signals: ['feeding pain', 'body tension'],
     mood: 'okay',
   })
   assert.equal(r?.name, 'SunnyBay neck and shoulder wrap')

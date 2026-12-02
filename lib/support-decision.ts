@@ -37,6 +37,44 @@ export interface DecideSupportInput {
 }
 
 /**
+ * Fill a `{name}` slot from her support circle.
+ *
+ * Same convention as the Rest Card's bingo copy, so a founder writing a line
+ * in Airtable only has to learn it once. "Ask {name}" becomes "Ask Maya".
+ *
+ * Rotates by day so it is stable within a check-in but does not settle on one
+ * person forever. Deliberately does not choose by relationship: nobody fills
+ * in "best for", and choosing by label picked the husband four times out of
+ * five, which lands badly for a mother whose partner is part of what is heavy.
+ * That reasoning is already written down in peopleLines().
+ *
+ * With no circle, the slot and any comma before it are removed rather than
+ * leaving a hole or dropping the card.
+ */
+function fillName(line: string | null, circle: string[], dayIndex: number): string | null {
+  if (!line) return null
+  if (!line.includes('{name}')) return line
+  if (circle.length === 0) {
+    return line.replace(/,?\s*\{name\}/g, '').replace(/\s+([.!?,])/g, '$1').trim()
+  }
+  return line.replace(/\{name\}/g, circle[dayIndex % circle.length])
+}
+
+/** Her circle's names, for the slot above. */
+async function loadCircle(userId: string): Promise<string[]> {
+  if (!supabaseAdmin) return []
+  const { data, error } = await supabaseAdmin
+    .from('user_profiles')
+    .select('support_people')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error || !data?.support_people) return []
+  return (data.support_people as { name?: string }[])
+    .map(p => (p?.name ?? '').trim())
+    .filter(Boolean)
+}
+
+/**
  * The shell: binds the real readers to the ordering in support-policy.ts.
  *
  * Every read is lazy — the ordering decides whether to call them, and on most
@@ -49,7 +87,7 @@ export async function decideSupport(
 
   if (!supabaseAdmin) return null
 
-  return runSupportDecision(
+  const chosen = await runSupportDecision(
     {
       signals: signalsFromLabels(selectedIndicators ?? []),
       mood,
@@ -70,6 +108,13 @@ export async function decideSupport(
       checkSafety: () => recentlyUnsafe(userId, zone),
     }
   )
+  if (!chosen) return null
+
+  // Only now, once there is a card, is it worth reading her circle.
+  if (!chosen.whyItHelps?.includes('{name}')) return chosen
+  const circle = await loadCircle(userId)
+  const dayIndex = Math.floor(Date.now() / 86_400_000)
+  return { ...chosen, whyItHelps: fillName(chosen.whyItHelps, circle, dayIndex) }
 }
 
 /**
