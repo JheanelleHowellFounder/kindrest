@@ -111,12 +111,22 @@ export function chooseSupport(input: {
   const eligible = pool.filter(s => {
     if (hardDay && !s.hardDayOk) return false
     if (!stageMatches(s, stage)) return false
+
+    // The cooldowns exist for offers she might not want: do not nag a mother
+    // about a heat wrap. An affirmation is the opposite kind of thing. Without
+    // this exemption, a mother who tapped her Rest Card once would not be shown
+    // it again for fourteen days, however many good days she had in between.
+    //
+    // She can still turn it off for good — a dismissal is honoured, and the
+    // once-a-day cap and the safety override above both still apply.
+    const affirmation = s.signals.includes('doing well')
+
     // Test mode ignores all three. Without that, testing poisons itself:
     // tapping "Not for me" to check the button removes that support forever,
     // and after a handful of passes there is nothing left to test with.
     if (!supportTest && dismissed.has(s.id)) return false
-    if (!supportTest && cooling.has(s.id)) return false
-    if (!supportTest && softNo.has(s.id)) return false
+    if (!supportTest && !affirmation && cooling.has(s.id)) return false
+    if (!supportTest && !affirmation && softNo.has(s.id)) return false
     return s.signals.some(sig => signals.includes(sig as Signal))
   })
   if (eligible.length === 0) return null

@@ -9,7 +9,7 @@
  * them — except the one deliberately-inactive row used to prove it.
  */
 
-import { test } from 'node:test'
+import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { chooseSupport } from '@/lib/support-policy'
 import { signalsFromLabels } from '@/lib/mock-data'
@@ -36,6 +36,7 @@ const POOL: SupportItem[] = [
   item('r_matr',   'Matrescence (audiobook)',        ['identity'],                     'Resource',  'Free',      ['all'], false),
   item('r_journal','Your Journal',                   ['mental load'],                  'Resource',  'Free',      ['all'], true),
   item('r_ask',    'Ask your village',               ['sleep'],                        'Community', 'Free',      ['all'], true),
+  item('r_rest',   'Your Rest Card',                 ['doing well'],                   'Resource',  'Free',      ['all'], true),
 ]
 
 const base = {
@@ -64,7 +65,9 @@ test('labels map to the signals the tap map specifies', () => {
 // ── The twelve cases ────────────────────────────────────────────────────────
 
 test('no mapped taps returns null', () => {
-  const r = chooseSupport({ ...base, signals: taps('I feel clear and focused'), mood: 'good' })
+  // An Okay day where she tapped only neutral things. Good and Thriving taps
+  // no longer qualify — they carry `doing well`.
+  const r = chooseSupport({ ...base, signals: taps('My mind is mostly clear'), mood: 'okay' })
   assert.equal(r, null)
 })
 
@@ -79,11 +82,58 @@ test('Good and Thriving taps carry "doing well"', () => {
   assert.deepEqual(taps('Feeling hopeful'), ['doing well'])
 })
 
-test('"doing well" with no library row still returns null, not a broken card', () => {
-  // True until the founder adds the Rest Card rows. The failure mode to avoid
-  // is a card with no name or link, not an empty slot.
-  const r = chooseSupport({ ...base, signals: taps('I feel clear and focused'), mood: 'good' })
+test('a Thriving mom is pointed at her own Rest Card', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel clear and focused'), mood: 'thriving' })
+  assert.equal(r?.name, 'Your Rest Card')
+  assert.equal(r?.signal, 'doing well')
+})
+
+test('"doing well" with no library row returns null, not a broken card', () => {
+  // The state the app is in until the founder adds the Rest Card rows. The
+  // failure mode to avoid is a card with no name or link, not an empty slot.
+  const noRestCard = POOL.filter(s => !s.signals.includes('doing well'))
+  const r = chooseSupport({ ...base, pool: noRestCard, signals: taps('Feeling hopeful'), mood: 'good' })
   assert.equal(r, null)
+})
+
+describe('an affirmation is exempt from the cooldowns', () => {
+  test('still shown the day after she opened it', () => {
+    // The whole point. A mother on a good streak should see her board each
+    // time, not once a fortnight.
+    const cooling = new Set(['r_rest'])
+    const r = chooseSupport({ ...base, signals: taps('Feeling hopeful'), mood: 'good', cooling })
+    assert.equal(r?.name, 'Your Rest Card')
+  })
+
+  test('still shown after three ignored showings', () => {
+    const softNo = new Set(['r_rest'])
+    const r = chooseSupport({ ...base, signals: taps('Feeling hopeful'), mood: 'good', softNo })
+    assert.equal(r?.name, 'Your Rest Card')
+  })
+
+  test('but "Not for me" is still honoured, for good', () => {
+    // Exempt from the cooldowns is not exempt from her saying no.
+    const dismissed = new Set(['r_rest'])
+    const r = chooseSupport({ ...base, signals: taps('Feeling hopeful'), mood: 'good', dismissed })
+    assert.equal(r, null)
+  })
+
+  test('and once a day still holds', () => {
+    const r = chooseSupport({ ...base, signals: taps('Feeling hopeful'), mood: 'good', shownToday: true })
+    assert.equal(r, null)
+  })
+
+  test('and safety still overrides everything', () => {
+    const r = chooseSupport({ ...base, signals: taps('Feeling hopeful'), mood: 'good', unsafe: true })
+    assert.equal(r, null)
+  })
+
+  test('the exemption does not leak to ordinary supports', () => {
+    // A cooling heat wrap must stay cooling.
+    const cooling = new Set(['r_sunny'])
+    const r = chooseSupport({ ...base, signals: taps('My shoulders are tight'), mood: 'okay', cooling })
+    assert.equal(r, null)
+  })
 })
 
 test('mental load reaches the journal', () => {
