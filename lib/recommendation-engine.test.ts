@@ -75,6 +75,12 @@ describe('overstimulated reaches the thing that answers it', () => {
     assert.equal(picked[0].rec_id, 9)
   })
 
+  test('body tension reaches the stretching rec', () => {
+    // Founder's answer for "I'm tight and sore all over": gentle stretching.
+    // #7 Stretch your shoulders is Physical/Movement, so it matches on both.
+    assert.equal(top(['body tension']).rec_id, 7)
+  })
+
   test('a signal with no target changes nothing', () => {
     // `sleep` has no SIGNAL_TARGETS entry yet. It must not nudge the scoring.
     assert.deepEqual(
@@ -147,10 +153,64 @@ describe('the boost is additive, not a filter', () => {
   })
 })
 
+/**
+ * The real Contain pool — where every Overwhelmed mother lands. The three
+ * identity taps the founder flagged (22, 82, 84) are all Overwhelmed, so this
+ * is the only pool that can answer them.
+ */
+const CONTAIN: Recommendation[] = [
+  rec(37, 'Close your eyes for 90 seconds',          'Physical',   'Rest',           'Level 1'),
+  rec(46, 'Say out loud: I only have to handle now', 'Mental',     'Micro Practice', 'Level 1'),
+  rec(31, 'Read a message from someone who loves you','Relational','Connection',     'Level 1'),
+  rec(4,  'Put one hand on your chest',              'Emotional',  'Micro Practice', 'Level 1'),
+  rec(36, 'Feel the ground hold you',                'Physical',   'Rest',           'Level 1'),
+  rec(32, 'Name one thing that is still yours',      'Identity',   'Joy',            'Level 1'),
+  rec(2,  'Drink a full glass of water',             'Physical',   'Micro Practice', 'Level 1'),
+  rec(70, 'Color something, no goal, no rules',      'Mental',     'Rest',           'Level 1'),
+  rec(39, 'Text someone: I am having a hard day',    'Relational', 'Connection',     'Level 1'),
+  rec(1,  'Take 3 slow breaths',                     'Physical',   'Micro Practice', 'Level 1'),
+  rec(5,  'Text someone safe',                       'Relational', 'Connection',     'Level 2'),
+  rec(30, 'Write one compassionate sentence to yourself','Emotional','Reflection',   'Level 2'),
+].map(r => ({ ...r, regulation_phase: 'Contain' } as Recommendation))
+
+describe('the six taps that used to reach nothing now reach something', () => {
+  const containTop = (signals: any[], n = 2) =>
+    pickTopN('overwhelmed', '5_minutes', CONTAIN, n, [], [], {}, {}, signals)
+
+  test('identity on an Overwhelmed day reaches the identity rec', () => {
+    // Taps 22, 82, 84 — the mom in the north star on her worst day.
+    assert.equal(containTop(['identity'])[0].rec_id, 32)
+  })
+
+  test('identity also surfaces the write-it-down rec', () => {
+    // The founder's answer for 82 and 84 was the journal. #30 is Reflection.
+    const ids = containTop(['identity'], 3).map(r => r.rec_id)
+    assert.ok(ids.includes(30), `expected #30 in ${ids.join(', ')}`)
+  })
+
+  test('without the signal, identity gets neither', () => {
+    const ids = containTop([], 2).map(r => r.rec_id)
+    assert.ok(!ids.includes(32) && !ids.includes(30))
+  })
+
+  test('body tension on an Overwhelmed day reaches a Physical rec', () => {
+    // Tap 51. Contain holds no Movement rec at all, so the Physical type
+    // carries it — grounding and breath rather than stretching.
+    assert.equal(containTop(['body tension'])[0].regulation_type, 'Physical')
+  })
+
+  test('no signal leaves an Overwhelmed mother unanswered', () => {
+    for (const s of ['identity', 'body tension', 'overstimulated']) {
+      assert.ok(containTop([s]).length > 0, `${s} returned nothing`)
+    }
+  })
+})
+
 describe('the map itself', () => {
-  test('overstimulated is the only signal routed so far', () => {
-    // Deliberate. One signal, proven end to end, before the other seven.
-    assert.deepEqual(Object.keys(SIGNAL_TARGETS), ['overstimulated'])
+  test('three signals routed so far, in the order they were decided', () => {
+    // overstimulated first as the proof; identity and body tension added
+    // because the founder named the taps that were reaching nothing.
+    assert.deepEqual(Object.keys(SIGNAL_TARGETS), ['overstimulated', 'identity', 'body tension'])
   })
 
   test('every target names both a type and a category', () => {

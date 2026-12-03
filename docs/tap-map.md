@@ -27,9 +27,9 @@ saying something and getting nothing specific back.
 
 | Signal | Taps | Care kit routes it? | Support card |
 |---|---|---|---|
-| **body tension** | 6 | **no** | SunnyBay neck and shoulder wrap (Under $25) |
+| **body tension** | 6 | yes → Physical / Movement | SunnyBay neck and shoulder wrap (Under $25) |
 | **household/partner** | 1 | **no** | Maple (Free), Give InKind (Free), Skylight Calendar ($75+) |
-| **identity** | 4 | **no** | The Motherkind Podcast (Free), Welcome Mama (Free) |
+| **identity** | 4 | yes → Identity / Reflection | The Motherkind Podcast (Free), Welcome Mama (Free) |
 | **isolation** | 5 | **no** | PSI Online Support Groups (Free), Peanut (Free), Mocha Moms ($25 - $75) |
 | **meals** | 2 | **no** | Give InKind (Free), Meal Train (Free) |
 | **mental load** | 10 | **no** | Maple (Free), Give InKind (Free), Skylight Calendar ($75+), Your Journal (Free) |
@@ -40,18 +40,18 @@ saying something and getting nothing specific back.
 
 ### body tension
 
-**The care kit does not route this signal.** She taps it and the kit scores as if she had said nothing.
+Care kit routes this to **Physical** / **Movement** recs.
 
 Support card: SunnyBay neck and shoulder wrap (Under $25)
 
 | id | She taps | On the | When she's feeling | Care kit gives her | Support card |
 |---|---|---|---|---|---|
-| 51 | I can feel the stress in my body | Body | Overwhelmed | not routed yet — kit ignores this tap | nothing — no hard-day-safe option |
-| 43 | I'm tight and sore all over | Body | Struggling | not routed yet — kit ignores this tap | nothing — no hard-day-safe option |
-| 47 | Headache or physical discomfort | Body | Struggling | not routed yet — kit ignores this tap | nothing — no hard-day-safe option |
-| 40 | Carrying some tension | Body | Okay | not routed yet — kit ignores this tap | SunnyBay neck and shoulder wrap (Under $25) |
-| 41 | A bit tired but managing | Body | Okay | not routed yet — kit ignores this tap | SunnyBay neck and shoulder wrap (Under $25) |
-| 42 | My shoulders are tight | Body | Okay | not routed yet — kit ignores this tap | SunnyBay neck and shoulder wrap (Under $25) |
+| 51 | I can feel the stress in my body | Body | Overwhelmed | #37 Close your eyes for 90 seconds · #36 Feel the ground hold you · #2 Drink a full glass of water · #1 Take 3 slow breaths | SunnyBay neck and shoulder wrap (Under $25) |
+| 43 | I'm tight and sore all over | Body | Struggling | #75 Unclench one spot · #45 Shake out your hands and roll your neck · #38 Let your body be horizontal · #7 Stretch your shoulders | SunnyBay neck and shoulder wrap (Under $25) |
+| 47 | Headache or physical discomfort | Body | Struggling | #75 Unclench one spot · #45 Shake out your hands and roll your neck · #38 Let your body be horizontal · #7 Stretch your shoulders | SunnyBay neck and shoulder wrap (Under $25) |
+| 40 | Carrying some tension | Body | Okay | #79 Stretch toward the ceiling · #28 Stand in sunlight briefly · #53 Take a 5-minute walk - no destination, no purpose · #54 Do one thing slowly on purpose · #65 Do a full body stretch or a gentle 15-minute yoga flow | SunnyBay neck and shoulder wrap (Under $25) |
+| 41 | A bit tired but managing | Body | Okay | #79 Stretch toward the ceiling · #28 Stand in sunlight briefly · #53 Take a 5-minute walk - no destination, no purpose · #54 Do one thing slowly on purpose · #65 Do a full body stretch or a gentle 15-minute yoga flow | SunnyBay neck and shoulder wrap (Under $25) |
+| 42 | My shoulders are tight | Body | Okay | #79 Stretch toward the ceiling · #28 Stand in sunlight briefly · #53 Take a 5-minute walk - no destination, no purpose · #54 Do one thing slowly on purpose · #65 Do a full body stretch or a gentle 15-minute yoga flow | SunnyBay neck and shoulder wrap (Under $25) |
 
 ### household/partner
 
@@ -65,16 +65,16 @@ Support card: Maple (Free), Give InKind (Free), Skylight Calendar ($75+)
 
 ### identity
 
-**The care kit does not route this signal.** She taps it and the kit scores as if she had said nothing.
+Care kit routes this to **Identity** / **Reflection** recs.
 
 Support card: The Motherkind Podcast (Free), Welcome Mama (Free)
 
 | id | She taps | On the | When she's feeling | Care kit gives her | Support card |
 |---|---|---|---|---|---|
-| 22 | I'm completely on autopilot | Mind | Overwhelmed | not routed yet — kit ignores this tap | nothing — no hard-day-safe option |
-| 82 | I feel disconnected from myself | Heart | Overwhelmed | not routed yet — kit ignores this tap | nothing — no hard-day-safe option |
-| 84 | I feel like I'm failing | Heart | Overwhelmed | not routed yet — kit ignores this tap | nothing — no hard-day-safe option |
-| 12 | I'm a bit on autopilot | Mind | Okay | not routed yet — kit ignores this tap | The Motherkind Podcast (Free) · Welcome Mama (Free) |
+| 22 | I'm completely on autopilot | Mind | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | nothing — no hard-day-safe option |
+| 82 | I feel disconnected from myself | Heart | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | nothing — no hard-day-safe option |
+| 84 | I feel like I'm failing | Heart | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | nothing — no hard-day-safe option |
+| 12 | I'm a bit on autopilot | Mind | Okay | #52 Check in: what emotion is actually here right now? · #11 Celebrate one small win · #64 Write a letter to yourself from six months ago | The Motherkind Podcast (Free) · Welcome Mama (Free) |
 
 ### isolation
 

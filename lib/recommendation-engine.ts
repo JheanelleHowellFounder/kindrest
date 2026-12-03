@@ -62,6 +62,21 @@ export const SIGNAL_TARGETS: Partial<Record<SupportSignal, {
   categories: string[]
 }>> = {
   overstimulated: { types: ['Sensory'], categories: ['Environment Reset'] },
+
+  // Founder-chosen, 3 December 2026, for the three taps that were reaching
+  // nothing on a hard day: "I'm completely on autopilot", "I feel disconnected
+  // from myself", "I feel like I'm failing". Her answer was slow down, write it
+  // down, come back to yourself — so Identity recs and anything reflective.
+  // In Contain that is #32 "Name one thing that is still yours" and #30 "Write
+  // one compassionate sentence to yourself".
+  identity: { types: ['Identity'], categories: ['Reflection'] },
+
+  // Also founder-chosen, for "I'm tight and sore all over", "Headache or
+  // physical discomfort" and "I can feel the stress in my body". Her answer
+  // was gentle stretching, which is #7 and #45 in Stabilize. In Contain there
+  // is no movement rec, so the Physical type carries it: #36 "Feel the ground
+  // hold you", #37 "Close your eyes for 90 seconds".
+  'body tension': { types: ['Physical'], categories: ['Movement'] },
 }
 
 /**
