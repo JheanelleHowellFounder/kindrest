@@ -77,6 +77,39 @@ export const SIGNAL_TARGETS: Partial<Record<SupportSignal, {
   // is no movement rec, so the Physical type carries it: #36 "Feel the ground
   // hold you", #37 "Close your eyes for 90 seconds".
   'body tension': { types: ['Physical'], categories: ['Movement'] },
+
+  // The largest signal in the app — 10 taps, from "Mind feels foggy" to "I
+  // can't remember the last time I felt on top of things". The answer is to
+  // put something down or get it out of her head, which is what the Mental
+  // recs do, plus Practical Support for the ones that actually remove a task.
+  'mental load': { types: ['Mental'], categories: ['Practical Support'] },
+
+  // Connection recs, and these are the ones peopleLines() injects her own
+  // people's names onto — so "Text someone safe" arrives as "Nik might be good
+  // for this". A mother who says she feels alone should not be handed a
+  // stranger's advice.
+  isolation: { types: ['Relational'], categories: ['Connection'] },
+
+  // Nothing in a care kit fixes no sleep, and pretending otherwise would be a
+  // lie. What it can do is give her rest that is not sleep: lie down, close
+  // your eyes, be horizontal for a minute. The support card still points her
+  // at her village for the actual help.
+  sleep: { types: ['Physical'], categories: ['Rest'] },
+}
+
+/**
+ * Signals the care kit deliberately does not route, and why.
+ *
+ * Not an oversight, and not the same thing as being unanswered — the support
+ * card answers both of these well. Routing them would mean boosting a
+ * recommendation that does not actually answer her, which is the failure we
+ * spent two days removing.
+ */
+export const NOT_ROUTED: Partial<Record<SupportSignal, string>> = {
+  meals: 'The care kit has no recommendation about eating or food. Meal Train and Give InKind answer this on the support card.',
+  'household/partner': 'One tap, and the kit holds nothing that takes a task off her plate. Maple and Give InKind answer it.',
+  'feeding pain': 'No tap maps to this signal, so a mother cannot reach it at all.',
+  'body recovery': 'No tap maps to this signal, so a mother cannot reach it at all.',
 }
 
 /**

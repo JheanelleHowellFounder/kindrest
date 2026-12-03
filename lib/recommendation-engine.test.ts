@@ -13,8 +13,14 @@
 
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { scoreRecommendations, pickTopN, SIGNAL_TARGETS } from './recommendation-engine'
-import type { Recommendation } from './types'
+import { scoreRecommendations, pickTopN, SIGNAL_TARGETS, NOT_ROUTED } from './recommendation-engine'
+import type { Recommendation, SupportSignal } from './types'
+
+/** Every signal a tap can carry. Kept here so a new one forces a decision. */
+const ALL_SIGNALS: SupportSignal[] = [
+  'overstimulated', 'sleep', 'body tension', 'body recovery', 'feeding pain',
+  'mental load', 'household/partner', 'meals', 'isolation', 'identity',
+]
 
 const rec = (
   rec_id: number,
@@ -82,15 +88,16 @@ describe('overstimulated reaches the thing that answers it', () => {
   })
 
   test('a signal with no target changes nothing', () => {
-    // `sleep` has no SIGNAL_TARGETS entry yet. It must not nudge the scoring.
+    // `meals` is deliberately not routed — the kit has no food recommendation.
+    // See NOT_ROUTED. It must not nudge the scoring.
     assert.deepEqual(
-      pickTopN('struggling', '5_minutes', STABILIZE, 3, [], [], {}, {}, ['sleep']).map(r => r.rec_id),
+      pickTopN('struggling', '5_minutes', STABILIZE, 3, [], [], {}, {}, ['meals']).map(r => r.rec_id),
       pickTopN('struggling', '5_minutes', STABILIZE, 3, [], [], {}, {}, []).map(r => r.rec_id)
     )
   })
 
-  test('an unmapped signal alongside a mapped one still routes', () => {
-    assert.equal(top(['sleep', 'overstimulated']).rec_id, 9)
+  test('an unrouted signal alongside a routed one still routes', () => {
+    assert.equal(top(['meals', 'overstimulated']).rec_id, 9)
   })
 })
 
@@ -207,10 +214,27 @@ describe('the six taps that used to reach nothing now reach something', () => {
 })
 
 describe('the map itself', () => {
-  test('three signals routed so far, in the order they were decided', () => {
-    // overstimulated first as the proof; identity and body tension added
-    // because the founder named the taps that were reaching nothing.
-    assert.deepEqual(Object.keys(SIGNAL_TARGETS), ['overstimulated', 'identity', 'body tension'])
+  test('six signals routed, in the order they were decided', () => {
+    // overstimulated first as the proof; identity and body tension because the
+    // founder named the taps that were reaching nothing; then the three the
+    // kit has real content for.
+    assert.deepEqual(Object.keys(SIGNAL_TARGETS), [
+      'overstimulated', 'identity', 'body tension', 'mental load', 'isolation', 'sleep',
+    ])
+  })
+
+  test('every signal is either routed or has a written reason not to be', () => {
+    // The point of the whole exercise: no signal is left undecided. A new
+    // signal added without a decision fails here rather than silently
+    // producing a generic kit.
+    const decided = new Set([...Object.keys(SIGNAL_TARGETS), ...Object.keys(NOT_ROUTED)])
+    for (const s of ALL_SIGNALS) assert.ok(decided.has(s), `${s} is neither routed nor explained`)
+  })
+
+  test('nothing is both routed and listed as not routed', () => {
+    for (const s of Object.keys(NOT_ROUTED)) {
+      assert.ok(!(s in SIGNAL_TARGETS), `${s} is in both SIGNAL_TARGETS and NOT_ROUTED`)
+    }
   })
 
   test('every target names both a type and a category', () => {

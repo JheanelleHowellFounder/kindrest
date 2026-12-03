@@ -30,11 +30,11 @@ saying something and getting nothing specific back.
 | **body tension** | 6 | yes → Physical / Movement | SunnyBay neck and shoulder wrap (Under $25) |
 | **household/partner** | 1 | **no** | Maple (Free), Give InKind (Free), Skylight Calendar ($75+) |
 | **identity** | 4 | yes → Identity / Reflection | The Motherkind Podcast (Free), Welcome Mama (Free) |
-| **isolation** | 5 | **no** | PSI Online Support Groups (Free), Peanut (Free), Mocha Moms ($25 - $75) |
+| **isolation** | 5 | yes → Relational / Connection | PSI Online Support Groups (Free), Peanut (Free), Mocha Moms ($25 - $75) |
 | **meals** | 2 | **no** | Give InKind (Free), Meal Train (Free) |
-| **mental load** | 10 | **no** | Maple (Free), Give InKind (Free), Skylight Calendar ($75+), Your Journal (Free) |
+| **mental load** | 10 | yes → Mental / Practical Support | Maple (Free), Give InKind (Free), Skylight Calendar ($75+), Your Journal (Free) |
 | **overstimulated** | 3 | yes → Sensory / Environment Reset | declines, by design |
-| **sleep** | 4 | **no** | Give InKind (Free), Ask your village (Free) |
+| **sleep** | 4 | yes → Physical / Rest | Give InKind (Free), Ask your village (Free) |
 
 ## Every tap, by signal
 
@@ -78,17 +78,17 @@ Support card: The Motherkind Podcast (Free), Welcome Mama (Free)
 
 ### isolation
 
-**The care kit does not route this signal.** She taps it and the kit scores as if she had said nothing.
+Care kit routes this to **Relational** / **Connection** recs.
 
 Support card: PSI Online Support Groups (Free), Peanut (Free), Mocha Moms ($25 - $75)
 
 | id | She taps | On the | When she's feeling | Care kit gives her | Support card |
 |---|---|---|---|---|---|
-| 80 | Emotionally depleted | Heart | Overwhelmed | not routed yet — kit ignores this tap | PSI Online Support Groups (Free) |
-| 81 | I feel alone in this | Heart | Overwhelmed | not routed yet — kit ignores this tap | PSI Online Support Groups (Free) |
-| 76 | I feel a bit disconnected | Heart | Struggling | not routed yet — kit ignores this tap | PSI Online Support Groups (Free) |
-| 77 | Feeling unseen or unheard | Heart | Struggling | not routed yet — kit ignores this tap | PSI Online Support Groups (Free) |
-| 74 | I feel a bit invisible today | Heart | Okay | not routed yet — kit ignores this tap | PSI Online Support Groups (Free) · Peanut (Free) · Mocha Moms ($25 - $75) |
+| 80 | Emotionally depleted | Heart | Overwhelmed | #31 Read a message from someone who loves you · #39 Text someone: I am having a hard day · #5 Text someone safe | PSI Online Support Groups (Free) |
+| 81 | I feel alone in this | Heart | Overwhelmed | #31 Read a message from someone who loves you · #39 Text someone: I am having a hard day · #5 Text someone safe | PSI Online Support Groups (Free) |
+| 76 | I feel a bit disconnected | Heart | Struggling | #26 Ask for help with one task | PSI Online Support Groups (Free) |
+| 77 | Feeling unseen or unheard | Heart | Struggling | #26 Ask for help with one task | PSI Online Support Groups (Free) |
+| 74 | I feel a bit invisible today | Heart | Okay | #48 Send a quick 'thinking of you' to someone you've been meaning to reach · #49 Share one real thing with someone safe today | PSI Online Support Groups (Free) · Peanut (Free) · Mocha Moms ($25 - $75) |
 
 ### meals
 
@@ -103,22 +103,22 @@ Support card: Give InKind (Free), Meal Train (Free)
 
 ### mental load
 
-**The care kit does not route this signal.** She taps it and the kit scores as if she had said nothing.
+Care kit routes this to **Mental** / **Practical Support** recs.
 
 Support card: Maple (Free), Give InKind (Free), Skylight Calendar ($75+), Your Journal (Free)
 
 | id | She taps | On the | When she's feeling | Care kit gives her | Support card |
 |---|---|---|---|---|---|
-| 19 | Mind feels foggy | Mind | Overwhelmed | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 20 | I can't think clearly | Mind | Overwhelmed | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 21 | Overwhelmed by decisions | Mind | Overwhelmed | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 23 | I can't remember the last time I felt on top of things | Mind | Overwhelmed | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 83 | I'm overwhelmed and tearful | Heart | Overwhelmed | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 15 | I feel behind on everything | Mind | Struggling | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 18 | Second-guessing everything | Mind | Struggling | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 79 | Frustrated and not sure why | Heart | Struggling | not routed yet — kit ignores this tap | Give InKind (Free) · Your Journal (Free) |
-| 11 | Lots to think about | Mind | Okay | not routed yet — kit ignores this tap | Maple (Free) · Give InKind (Free) · Skylight Calendar ($75+) · Your Journal (Free) |
-| 13 | Managing but stretched | Mind | Okay | not routed yet — kit ignores this tap | Maple (Free) · Give InKind (Free) · Skylight Calendar ($75+) · Your Journal (Free) |
+| 19 | Mind feels foggy | Mind | Overwhelmed | #46 Say out loud: "I only have to handle right now" · #70 Color something, no goal, no rules | Give InKind (Free) · Your Journal (Free) |
+| 20 | I can't think clearly | Mind | Overwhelmed | #46 Say out loud: "I only have to handle right now" · #70 Color something, no goal, no rules | Give InKind (Free) · Your Journal (Free) |
+| 21 | Overwhelmed by decisions | Mind | Overwhelmed | #46 Say out loud: "I only have to handle right now" · #70 Color something, no goal, no rules | Give InKind (Free) · Your Journal (Free) |
+| 23 | I can't remember the last time I felt on top of things | Mind | Overwhelmed | #46 Say out loud: "I only have to handle right now" · #70 Color something, no goal, no rules | Give InKind (Free) · Your Journal (Free) |
+| 83 | I'm overwhelmed and tearful | Heart | Overwhelmed | #46 Say out loud: "I only have to handle right now" · #70 Color something, no goal, no rules | Give InKind (Free) · Your Journal (Free) |
+| 15 | I feel behind on everything | Mind | Struggling | #76 Set one thing down · #74 Voice memo: name what feels heavy · #44 Close every tab you are not using right now · #43 Get one thing out of your head and onto paper · #71 Spend 5 minutes coloring · #10 Delay one non-urgent task | Give InKind (Free) · Your Journal (Free) |
+| 18 | Second-guessing everything | Mind | Struggling | #76 Set one thing down · #74 Voice memo: name what feels heavy · #44 Close every tab you are not using right now · #43 Get one thing out of your head and onto paper · #71 Spend 5 minutes coloring · #10 Delay one non-urgent task | Give InKind (Free) · Your Journal (Free) |
+| 79 | Frustrated and not sure why | Heart | Struggling | #76 Set one thing down · #74 Voice memo: name what feels heavy · #44 Close every tab you are not using right now · #43 Get one thing out of your head and onto paper · #71 Spend 5 minutes coloring · #10 Delay one non-urgent task | Give InKind (Free) · Your Journal (Free) |
+| 11 | Lots to think about | Mind | Okay | #12 Prep one small thing for tomorrow · #15 Declutter one surface | Maple (Free) · Give InKind (Free) · Skylight Calendar ($75+) · Your Journal (Free) |
+| 13 | Managing but stretched | Mind | Okay | #12 Prep one small thing for tomorrow · #15 Declutter one surface | Maple (Free) · Give InKind (Free) · Skylight Calendar ($75+) · Your Journal (Free) |
 
 ### overstimulated
 
@@ -134,16 +134,16 @@ Support card: declines, by design — the care kit answers it
 
 ### sleep
 
-**The care kit does not route this signal.** She taps it and the kit scores as if she had said nothing.
+Care kit routes this to **Physical** / **Rest** recs.
 
 Support card: Give InKind (Free), Ask your village (Free)
 
 | id | She taps | On the | When she's feeling | Care kit gives her | Support card |
 |---|---|---|---|---|---|
-| 49 | Body is exhausted | Body | Overwhelmed | not routed yet — kit ignores this tap | Give InKind (Free) · Ask your village (Free) |
-| 50 | I haven't slept enough | Body | Overwhelmed | not routed yet — kit ignores this tap | Give InKind (Free) · Ask your village (Free) |
-| 44 | Tired but still functioning | Body | Struggling | not routed yet — kit ignores this tap | Give InKind (Free) · Ask your village (Free) |
-| 45 | Haven't slept enough | Body | Struggling | not routed yet — kit ignores this tap | Give InKind (Free) · Ask your village (Free) |
+| 49 | Body is exhausted | Body | Overwhelmed | #37 Close your eyes for 90 seconds · #36 Feel the ground hold you · #2 Drink a full glass of water · #70 Color something, no goal, no rules · #1 Take 3 slow breaths | Give InKind (Free) · Ask your village (Free) |
+| 50 | I haven't slept enough | Body | Overwhelmed | #37 Close your eyes for 90 seconds · #36 Feel the ground hold you · #2 Drink a full glass of water · #70 Color something, no goal, no rules · #1 Take 3 slow breaths | Give InKind (Free) · Ask your village (Free) |
+| 44 | Tired but still functioning | Body | Struggling | #75 Unclench one spot · #45 Shake out your hands and roll your neck · #38 Let your body be horizontal · #7 Stretch your shoulders | Give InKind (Free) · Ask your village (Free) |
+| 45 | Haven't slept enough | Body | Struggling | #75 Unclench one spot · #45 Shake out your hands and roll your neck · #38 Let your body be horizontal · #7 Stretch your shoulders | Give InKind (Free) · Ask your village (Free) |
 
 ## Taps that mean nothing to the engine
 
