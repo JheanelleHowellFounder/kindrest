@@ -15,6 +15,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { getSupportLibrary } from '@/lib/airtable'
 import { runSupportDecision, type SupportSuggestion, type SupportHistory } from '@/lib/support-policy'
 import { signalsFromLabels } from '@/lib/mock-data'
+import { withJournalPrompt } from '@/lib/journal-prompts'
 import { assessSafety } from '@/lib/safety'
 import { dayKey, daysAgoKey, type Zone } from '@/lib/days'
 import { isMissingTable } from '@/lib/pg-errors'
@@ -111,12 +112,17 @@ export async function decideSupport(
   )
   if (!chosen) return null
 
+  // A card that sends her to the journal takes the question with it, so the
+  // page opens on something to answer rather than a blank box and a shuffle.
+  const withPrompt = withJournalPrompt(chosen)
+
   // Only now, once there is a card, is it worth reading her circle.
-  if (!chosen.whyItHelps?.includes('{name}')) return chosen
+  if (!withPrompt.whyItHelps?.includes('{name}')) return withPrompt
   const circle = await loadCircle(userId)
   const dayIndex = Math.floor(Date.now() / 86_400_000)
-  return { ...chosen, whyItHelps: fillName(chosen.whyItHelps, circle, dayIndex) }
+  return { ...withPrompt, whyItHelps: fillName(withPrompt.whyItHelps, circle, dayIndex) }
 }
+
 
 /**
  * Anything in the last 24 hours that says today is not the day.

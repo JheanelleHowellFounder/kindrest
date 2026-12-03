@@ -20,7 +20,7 @@ import { authedFetch } from '@/lib/api-client'
 import { assessSafety, type SafetyLevel } from '@/lib/safety'
 import { CrisisCard } from '@/components/shared/CrisisCard'
 import { GentleCard } from '@/components/shared/GentleCard'
-import { shuffledPrompts, type JournalPrompt } from '@/lib/journal-prompts'
+import { shuffledPrompts, promptById, type JournalPrompt } from '@/lib/journal-prompts'
 
 const JOURNAL_AFFIRMATIONS = [
   "Getting it out of your head is one of the most powerful things you can do for yourself.",
@@ -75,6 +75,25 @@ export function JournalScreen() {
   }, [authLoading, user, router])
 
   useEffect(() => { setQueue(shuffledPrompts()) }, [])
+
+  /**
+   * `/journal?prompt=<id>` opens on that question instead of a blank box.
+   *
+   * This is how a support card keeps its promise: the card said "get it out of
+   * your head" or asked her something specific, and the page she lands on asks
+   * the same thing rather than shuffling for a new one.
+   *
+   * Read from `window.location` rather than `useSearchParams` on purpose. This
+   * page is prerendered, and useSearchParams would force it dynamic or need a
+   * Suspense boundary around it — a cost paid on every visit for a parameter
+   * that is usually absent. An unknown id is ignored and she gets the blank
+   * box, which is the current behaviour.
+   */
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('prompt')
+    const prompt = promptById(id)
+    if (prompt) setChosenPrompt(prompt.text)
+  }, [])
 
   useEffect(() => {
     if (!user || !supabase) return

@@ -11,7 +11,8 @@
     "audit:local": "node scripts/audit.mjs --local",
     "test:support": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/support-policy.test.ts",
     "tapmap": "node scripts/tap-map.mjs",
-    "test:recs": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/recommendation-engine.test.ts"
+    "test:recs": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/recommendation-engine.test.ts",
+    "test:journal": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/journal-prompts.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
