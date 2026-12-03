@@ -69,11 +69,12 @@ export function chooseSupport(input: {
   isSwap: boolean
   unsafe: boolean
   shownToday: boolean
-  recent: Set<string>
+  cooling: Set<string>
+  softNo: Set<string>
   dismissed: Set<string>
   supportTest?: boolean
 }): SupportSuggestion | null {
-  const { signals, mood, stage, pool, isSwap, unsafe, shownToday, recent, dismissed, supportTest } = input
+  const { signals, mood, stage, pool, isSwap, unsafe, shownToday, cooling, softNo, dismissed, supportTest } = input
 
   // A swap changes the recommendations, not the support. She keeps the card she
   // already has — re-deciding would make it flicker while she is choosing.
@@ -91,11 +92,12 @@ export function chooseSupport(input: {
   const eligible = pool.filter(s => {
     if (hardDay && !s.hardDayOk) return false
     if (!stageMatches(s, stage)) return false
-    // Test mode ignores dismissed too. Without that, testing poisons itself:
+    // Test mode ignores all three. Without that, testing poisons itself:
     // tapping "Not for me" to check the button removes that support forever,
     // and after a handful of passes there is nothing left to test with.
     if (!supportTest && dismissed.has(s.id)) return false
-    if (!supportTest && recent.has(s.id)) return false
+    if (!supportTest && cooling.has(s.id)) return false
+    if (!supportTest && softNo.has(s.id)) return false
     return s.signals.some(sig => signals.includes(sig as Signal))
   })
   if (eligible.length === 0) return null
@@ -129,8 +131,10 @@ function stageMatches(s: SupportItem, stage: string | null | undefined): boolean
 
 export interface SupportHistory {
   shownToday: boolean
-  /** Shown in the last 14 days. */
-  recent: Set<string>
+  /** In cooldown: opened recently, or shown very recently. */
+  cooling: Set<string>
+  /** Shown repeatedly and never opened — a no she never had to say. */
+  softNo: Set<string>
   /** Dismissed at any point, ever. */
   dismissed: Set<string>
 }
@@ -194,7 +198,8 @@ export async function runSupportDecision(
     signals, mood, stage, pool, isSwap: false,
     unsafe: false,                 // checked below, once there is a candidate
     shownToday: false,             // already handled
-    recent: history.recent,
+    cooling: history.cooling,
+    softNo: history.softNo,
     dismissed: history.dismissed,
     supportTest,
   })

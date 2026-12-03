@@ -43,7 +43,8 @@ const base = {
   isSwap: false,
   unsafe: false,
   shownToday: false,
-  recent: new Set<string>(),
+  cooling: new Set<string>(),
+  softNo: new Set<string>(),
   dismissed: new Set<string>(),
 }
 
@@ -161,10 +162,22 @@ test('a dismissed support never returns', () => {
   assert.equal(r, null, 'both isolation supports dismissed, so nothing is left')
 })
 
-test('a support shown in the last 14 days is skipped, and the next one is used', () => {
-  const recent = new Set(['r_psi'])
-  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', recent })
+test('a support in cooldown is skipped, and the next one is used', () => {
+  const cooling = new Set(['r_psi'])
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', cooling })
   assert.equal(r?.name, 'Your Village')
+})
+
+test('a soft no is skipped — shown three times, never opened', () => {
+  const softNo = new Set(['r_psi'])
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', softNo })
+  assert.equal(r?.name, 'Your Village')
+})
+
+test('cooling and soft no together leave nothing', () => {
+  const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay',
+    cooling: new Set(['r_psi']), softNo: new Set(['r_village']) })
+  assert.equal(r, null)
 })
 
 test('a newborn-only support is hidden from a toddler mom', () => {
@@ -241,7 +254,7 @@ test('the same taps give the same card', () => {
 test('supportTest skips once-a-day and the 14-day repeat rule', () => {
   const r = chooseSupport({
     ...base, signals: taps('I feel alone in this'), mood: 'okay',
-    shownToday: true, recent: new Set(['r_psi']), supportTest: true,
+    shownToday: true, cooling: new Set(['r_psi']), softNo: new Set(['r_village']), supportTest: true,
   })
   assert.equal(r?.name, 'PSI free online support groups')
 })
@@ -297,7 +310,7 @@ function spyReaders(over: Partial<{
       calls.history++
       return over.history !== undefined
         ? over.history
-        : { shownToday: false, recent: new Set<string>(), dismissed: new Set<string>() }
+        : { shownToday: false, cooling: new Set<string>(), softNo: new Set<string>(), dismissed: new Set<string>() }
     },
     loadPool: async () => { calls.pool++; return over.pool !== undefined ? over.pool : POOL },
     checkSafety: async () => { calls.safety++; return over.unsafe ?? false },
@@ -327,7 +340,7 @@ test('a swap reads nothing either', async () => {
 
 test('shown today stops after the history read: no pool, no safety', async () => {
   const { readers, calls } = spyReaders({
-    history: { shownToday: true, recent: new Set(), dismissed: new Set() },
+    history: { shownToday: true, cooling: new Set(), softNo: new Set(), dismissed: new Set() },
   })
   const r = await runSupportDecision(
     { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false },
@@ -374,7 +387,7 @@ test('a returned support has always been through safety', async () => {
 
 test('supportTest does not skip safety in the ordering either', async () => {
   const { readers, calls } = spyReaders({
-    history: { shownToday: true, recent: new Set(), dismissed: new Set() },
+    history: { shownToday: true, cooling: new Set(), softNo: new Set(), dismissed: new Set() },
     unsafe: true,
   })
   const r = await runSupportDecision(

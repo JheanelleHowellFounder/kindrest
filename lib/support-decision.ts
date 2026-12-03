@@ -159,11 +159,31 @@ async function recentlyUnsafe(userId: string, zone: Zone): Promise<boolean> {
   }
 }
 
-/** Null means the table isn't there yet — the caller then offers nothing. */
+/**
+ * What she has already been offered, and what that should mean today.
+ *
+ * A flat 14-day cooldown treated every outcome the same, which it should not:
+ * a mother who tapped through to a thing and set it up does not need it again
+ * soon, but one who scrolled past it on a bad Tuesday might welcome it on a
+ * better Thursday. These three outcomes are already recorded; now they are
+ * used.
+ *
+ * The once-a-day rule is the real throttle, so this does not have to be
+ * strict. It only has to stop one card becoming wallpaper.
+ *
+ * Null means the table isn't there yet — the caller then offers nothing.
+ */
+
+/** She went and looked. She has it; do not offer it again for a while. */
+const OPENED_COOLDOWN_DAYS = 14
+/** Shown and not acted on. Maybe the moment was wrong, so come back sooner. */
+const SHOWN_COOLDOWN_DAYS = 5
+/** Shown this often and never opened is a no she never had to say out loud. */
+const MAX_UNOPENED_SHOWS = 3
+
 async function loadHistory(userId: string, zone: Zone): Promise<SupportHistory | null> {
   if (!supabaseAdmin) return null
 
-  const since = daysAgoKey(14, zone)
   const { data, error } = await supabaseAdmin
     .from('support_suggestions')
     .select('support_id, action, created_at')
@@ -184,16 +204,43 @@ async function loadHistory(userId: string, zone: Zone): Promise<SupportHistory |
   }
 
   const today = dayKey(new Date(), zone)
-  const history: SupportHistory = { shownToday: false, recent: new Set(), dismissed: new Set() }
+  const openedCutoff = daysAgoKey(OPENED_COOLDOWN_DAYS, zone)
+  const shownCutoff = daysAgoKey(SHOWN_COOLDOWN_DAYS, zone)
+
+  const history: SupportHistory = {
+    shownToday: false,
+    cooling: new Set(),
+    softNo: new Set(),
+    dismissed: new Set(),
+  }
+
+  const shows = new Map<string, number>()
+  const everOpened = new Set<string>()
 
   for (const row of data ?? []) {
+    const id = row.support_id as string
     const day = dayKey(row.created_at as string, zone)
-    if (row.action === 'dismissed') history.dismissed.add(row.support_id)
+
+    if (row.action === 'dismissed') history.dismissed.add(id)
+
+    if (row.action === 'opened') {
+      everOpened.add(id)
+      if (day >= openedCutoff) history.cooling.add(id)
+    }
+
     if (row.action === 'shown') {
+      shows.set(id, (shows.get(id) ?? 0) + 1)
       if (day === today) history.shownToday = true
-      if (day >= since) history.recent.add(row.support_id)
+      if (day >= shownCutoff) history.cooling.add(id)
     }
   }
+
+  // Counted after the loop, because a single pass cannot know whether an
+  // earlier show was followed by an open later in the list.
+  for (const [id, count] of Array.from(shows.entries())) {
+    if (count >= MAX_UNOPENED_SHOWS && !everOpened.has(id)) history.softNo.add(id)
+  }
+
   return history
 }
 
