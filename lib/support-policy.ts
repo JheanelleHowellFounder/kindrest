@@ -32,6 +32,22 @@ const SIGNAL_PRIORITY: Signal[] = [
   'feeding pain',
 ]
 
+/**
+ * Signals the care kit answers, so the support card does not.
+ *
+ * `overstimulated` is not here because nothing could be offered — it is here
+ * because all three of its taps are Struggling days, and on a hard day a
+ * purchase is a task, not relief. The honest answer is something free she can
+ * do in ninety seconds with what is already in the house, and the care kit
+ * already holds it: #9 "Lower the noise". SIGNAL_TARGETS in
+ * lib/recommendation-engine.ts routes her there.
+ *
+ * A signal listed here must be answered by the kit, not merely dropped.
+ * Removing the card without routing the kit is how a mother says something and
+ * gets nothing.
+ */
+const ANSWERED_BY_CARE_KIT = new Set<Signal>(['overstimulated'])
+
 /** Cheapest first within a signal. Free genuinely first, then ascending. */
 const COST_ORDER: Record<string, number> = {
   'Free': 0,
@@ -105,6 +121,7 @@ export function chooseSupport(input: {
   // Highest-priority signal she actually tapped, then cheapest within it.
   for (const signal of SIGNAL_PRIORITY) {
     if (!signals.includes(signal)) continue
+    if (ANSWERED_BY_CARE_KIT.has(signal)) continue
     const forSignal = eligible.filter(s => s.signals.includes(signal))
     if (forSignal.length === 0) continue
 

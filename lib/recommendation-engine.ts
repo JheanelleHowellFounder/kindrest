@@ -13,9 +13,12 @@
  *   3. User preferences  — boost categories they've liked, down-rank avoided ones
  *   4. Feedback weight   — boost recs this user has rated highly before
  *   5. Novelty penalty   — avoid repeating recent recs
+ *   6. Signals           — what she actually tapped (see SIGNAL_TARGETS)
  */
 
-import type { Recommendation, MoodLabel, TimeAvailable, RegulationPhase } from './types'
+import type {
+  Recommendation, MoodLabel, TimeAvailable, RegulationPhase, SupportSignal, RegulationType,
+} from './types'
 
 // ─── Maps ────────────────────────────────────────────────────────────────────
 
@@ -34,6 +37,41 @@ const TIME_LEVEL_MAP: Record<TimeAvailable, number[]> = {
   '10_minutes':      [1, 2],
   '15_plus_minutes': [1, 2, 3, 4],
 }
+
+/**
+ * What she tapped → the kind of care kit item that answers it.
+ *
+ * This is the join the engine was missing. The check-in already asks her about
+ * her mind, her body and her heart, maps each tap to a signal, and then the
+ * scorer never looks at it — so a tap that says something specific reached the
+ * right recommendation only by luck.
+ *
+ * `overstimulated` first, deliberately, because it is the clearest case. All
+ * three of its taps ("I can't seem to slow my mind down", "I'm touched out",
+ * "Feeling reactive") are Struggling days, which means the pool is Stabilize,
+ * and Stabilize holds exactly the right answer: #9 "Lower the noise", Sensory /
+ * Environment Reset. Today it competes on level terms with "Spend 5 minutes
+ * coloring". It should not.
+ *
+ * Deliberately a map in code, not an Airtable column. It is a rule about which
+ * kind of thing answers which feeling, not content — and it belongs where it can
+ * be tested.
+ */
+export const SIGNAL_TARGETS: Partial<Record<SupportSignal, {
+  types: RegulationType[]
+  categories: string[]
+}>> = {
+  overstimulated: { types: ['Sensory'], categories: ['Environment Reset'] },
+}
+
+/**
+ * Big enough to decide a tie between equally-scoring recs, small enough that it
+ * never outranks the capacity gate. Both together (0.75) beat the largest
+ * single competing factor, so a rec that answers her signal on both counts wins
+ * its pool — but only from inside the set she actually has time for.
+ */
+const SIGNAL_TYPE_BOOST = 0.45
+const SIGNAL_CATEGORY_BOOST = 0.3
 
 type EffortFilter = 'low' | 'low_medium' | 'any'
 
@@ -98,7 +136,8 @@ export function scoreRecommendations(
   feedbackWeights: FeedbackWeight[] = [],
   recentlyUsedIds: number[] = [],
   userPrefs: UserPreferences = {},
-  journalContext: JournalContext = {}
+  journalContext: JournalContext = {},
+  signals: SupportSignal[] = []
 ): ScoredRecommendation[] {
   const allowedLevels = TIME_LEVEL_MAP[timeAvailable] ?? [1, 2]
   const effortFilter = EFFORT_MAP[mood] ?? 'any'
@@ -107,13 +146,26 @@ export function scoreRecommendations(
   // Normalize journal phrases once for cheap substring matching below
   const whatHelpsLower = (journalContext.whatHelps ?? []).map(p => p.toLowerCase())
 
+  // What she tapped, collapsed to the kinds of thing that answer it. Signals
+  // with no entry in SIGNAL_TARGETS contribute nothing, which is the honest
+  // default — a signal we have not thought about should not nudge the scoring.
+  const wantedTypes = new Set<string>()
+  const wantedCategories = new Set<string>()
+  for (const s of signals) {
+    const t = SIGNAL_TARGETS[s]
+    if (!t) continue
+    t.types.forEach(x => wantedTypes.add(x))
+    t.categories.forEach(x => wantedCategories.add(x))
+  }
+
   return candidates
     .map((rec): ScoredRecommendation => {
       let score = 0
 
       // 1. Capacity level match
       const level = parseInt(rec.capacity_level.replace('Level ', '')) || 1
-      if (allowedLevels.includes(level)) {
+      const fitsCapacity = allowedLevels.includes(level)
+      if (fitsCapacity) {
         score += 0.5
       } else {
         score -= 0.4
@@ -161,6 +213,24 @@ export function scoreRecommendations(
         if (matches) score += 0.25
       }
 
+      // 7. Signals — the kind of thing that answers what she actually tapped.
+      //
+      // Gated twice, both deliberately:
+      //
+      // `fitsCapacity` — answering her feeling must never hand her a
+      // ten-minute practice when she said she has two minutes. The right kind
+      // of thing is worthless if she cannot do it.
+      //
+      // `!avoided` — a signal is inferred from a tap; an avoided category is
+      // her telling us directly. When they disagree she wins. Without this the
+      // boost (0.75) would override the avoided penalty (-0.5) and keep
+      // offering her the thing she has already said no to.
+      const avoided = userPrefs.avoided_categories?.includes(rec.category) ?? false
+      if (fitsCapacity && !avoided) {
+        if (wantedTypes.has(rec.regulation_type)) score += SIGNAL_TYPE_BOOST
+        if (wantedCategories.has(rec.category)) score += SIGNAL_CATEGORY_BOOST
+      }
+
       return { ...rec, score }
     })
     .sort((a, b) => b.score - a.score)
@@ -178,10 +248,11 @@ export function pickTopN(
   feedbackWeights: FeedbackWeight[] = [],
   recentlyUsedIds: number[] = [],
   userPrefs: UserPreferences = {},
-  journalContext: JournalContext = {}
+  journalContext: JournalContext = {},
+  signals: SupportSignal[] = []
 ): Recommendation[] {
   const scored = scoreRecommendations(
-    mood, timeAvailable, candidates, feedbackWeights, recentlyUsedIds, userPrefs, journalContext
+    mood, timeAvailable, candidates, feedbackWeights, recentlyUsedIds, userPrefs, journalContext, signals
   )
   return scored.slice(0, n)
 }

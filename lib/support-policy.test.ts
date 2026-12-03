@@ -135,6 +135,29 @@ test('Overwhelmed mom tapping only "I\'m touched out" gets null', () => {
   assert.equal(r, null)
 })
 
+test('overstimulated never gets a card, on any day — the care kit answers it', () => {
+  // ANSWERED_BY_CARE_KIT. All three overstimulated taps are Struggling days,
+  // and on a hard day a purchase is a task rather than relief. SIGNAL_TARGETS
+  // in lib/recommendation-engine.ts routes her to #9 "Lower the noise"
+  // instead, which is free, immediate and already in the kit.
+  for (const mood of ['okay', 'good', 'thriving', 'struggling', 'overwhelmed']) {
+    const r = chooseSupport({ ...base, signals: taps("I'm touched out"), mood })
+    assert.equal(r, null, `overstimulated offered a card on a ${mood} day`)
+  }
+})
+
+test('dropping overstimulated does not silence the other signals', () => {
+  // The risk of ANSWERED_BY_CARE_KIT is over-reach. A mother who taps
+  // overstimulated *and* something else must still reach the something else.
+  const r = chooseSupport({
+    ...base,
+    signals: [...taps("I'm touched out"), ...taps('I feel alone in this')],
+    mood: 'okay',
+  })
+  assert.ok(r)
+  assert.equal(r!.signal, 'isolation')
+})
+
 test('distress in the last 24h returns null', () => {
   const r = chooseSupport({ ...base, signals: taps('I feel alone in this'), mood: 'okay', unsafe: true })
   assert.equal(r, null)

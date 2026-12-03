@@ -42,6 +42,7 @@ import { recordCheckin } from '@/lib/checkins'
 import { decideSupport } from '@/lib/support-decision'
 import { getUserZone } from '@/lib/user-timezone'
 import { ADMIN_EMAILS } from '@/lib/admin'
+import { signalsFromLabels } from '@/lib/mock-data'
 import type { RegulationType, Recommendation } from '@/lib/types'
 
 /** On these days she sees two cards instead of three. Choosing is its own load. */
@@ -185,7 +186,10 @@ export async function POST(req: NextRequest) {
       feedbackWeights,
       mergedRecentIds,
       userPrefs,
-      { whatHelps: journalContext.what_helps, recurringTriggers: journalContext.recurring_triggers }
+      { whatHelps: journalContext.what_helps, recurringTriggers: journalContext.recurring_triggers },
+      // What she actually tapped. Already computed for the support card and,
+      // until now, never used to decide what goes in the kit.
+      signalsFromLabels(selectedIndicators)
     )
 
     // ── Step 4: The line at the top, who to reach out to, hard-day moments ───
