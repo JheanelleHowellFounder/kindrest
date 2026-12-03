@@ -57,7 +57,7 @@ For example:
 | "I'm carrying it all on my own" | household/partner |
 | "I feel disconnected from myself" | identity |
 
-**34 of 71 options carry a signal.** The rest are mostly positive states, where there is nothing to offer and nothing wrong with that.
+**35 of 71 options carry a signal.** The rest are mostly positive states, where there is nothing to offer and nothing wrong with that.
 
 The full map is in `tap-map.md`, generated from the source so it cannot drift from what the app actually does. **We would welcome your view on whether any tap is mapped to the wrong thing** — particularly the ones that look physical but point somewhere else.
 
@@ -103,6 +103,24 @@ Within a signal, free comes before paid.
 
 **This is the decision we are least sure about.** Naming someone out loud is the most personal thing the app has ever said. It could land as warmth, or as presumption about a relationship we know nothing about.
 
+**We left two taps deliberately unmapped, and we are not confident about it.** Two of
+the options a mother can tap carry no signal at all, which means no support card can
+ever appear for them:
+
+| id | She taps | On the | When she's feeling |
+|---|---|---|---|
+| 16 | Anxious thoughts keep coming | Mind | Struggling |
+| 78 | Carrying some sadness | Heart | Struggling |
+
+Both are plainly meaningful. Both are also the two where handing a mother a
+recommendation felt most likely to land badly — anxiety and sadness are not things a
+heat wrap or a podcast answers, and a product suggestion in reply to either could read
+as the app missing the point entirely.
+
+So today she can say both and the app offers nothing. **We do not know whether that is
+appropriate restraint or a mother telling us something and being met with silence.**
+Neither tap trips the safety check, so nothing else responds to them either.
+
 **We point her back into the app, not only outward.** Where the honest answer is "write it down" or "ask someone", the card says so and links to her own journal or her own village rather than inventing a product.
 
 ---
@@ -138,7 +156,8 @@ Within a signal, free comes before paid.
 3. **The soft no** — stopping after three ignored showings. Is three right, or is silence kinder sooner?
 4. **The sleep signal.** The honest answer to exhaustion is help from a person, and we cannot currently let her ask for it inside the app. Is pointing her at her village without that mechanism a half-promise we should not make?
 5. **Anything in the tap map that is clinically wrong.**
-6. **What we should be logging** to know whether this helps or harms.
+6. **The two unmapped taps — "Anxious thoughts keep coming" and "Carrying some sadness."** Is offering nothing the right response, or is silence its own harm? If something should be offered, what kind of thing?
+7. **What we should be logging** to know whether this helps or harms.
 
 ---
 

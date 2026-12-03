@@ -1,41 +1,45 @@
 # The tap map
 
-_Generated from `lib/mock-data.ts` on 2026-12-02. Do not edit by hand — run `npm run tapmap`._
+_Generated from `lib/mock-data.ts` on 2026-12-03. Do not edit by hand — run `npm run tapmap`._
 
 Every option a mother can tap during a check-in, what it means, and what she gets for it.
 
-**34 of 71 taps carry a signal.** The rest mean nothing to the engine, which is fine — most of them are positive states.
+**35 of 71 taps carry a signal.** The rest mean nothing to the engine, which is fine — most of them are positive states.
 
 ## At a glance
 
 | Signal | Taps | What she gets today |
 |---|---|---|
-| **body tension** | 5 | SunnyBay neck and shoulder wrap (Under $25) |
-| **household/partner** | 1 | Fair Play Deck (Under $25) |
-| **identity** | 4 | Matrescence (audiobook) (Free) |
-| **isolation** | 5 | PSI free online support groups (Free), Your Village (Free) |
-| **meals** | 2 | Meal Train (Free), Daily Harvest New Mom bundle ($25 - $75) |
+| **body tension** | 6 | **nothing** |
+| **household/partner** | 1 | **nothing** |
+| **identity** | 4 | **nothing** |
+| **isolation** | 5 | **nothing** |
+| **meals** | 2 | **nothing** |
 | **mental load** | 10 | Your Journal (Free) |
-| **overstimulated** | 3 | Loop Engage 2 ($25 - $75) |
+| **overstimulated** | 3 | **nothing** |
 | **sleep** | 4 | Ask your village (Free) |
+
+> **6 signals currently resolve to nothing:** `body tension`, `household/partner`, `identity`, `isolation`, `meals`, `overstimulated`.
+> She can say it, and the support card has no answer. Whether that is a gap or the right silence is a judgement call per signal.
 
 ## Every tap, by signal
 
 ### body tension
 
-Answers today: SunnyBay neck and shoulder wrap (Under $25)
+Answers today: **nothing**
 
 | id | She taps | On the | When she's feeling |
 |---|---|---|---|
 | 51 | I can feel the stress in my body | Body | Overwhelmed |
 | 43 | I'm tight and sore all over | Body | Struggling |
 | 47 | Headache or physical discomfort | Body | Struggling |
+| 40 | Carrying some tension | Body | Okay |
 | 41 | A bit tired but managing | Body | Okay |
 | 42 | My shoulders are tight | Body | Okay |
 
 ### household/partner
 
-Answers today: Fair Play Deck (Under $25)
+Answers today: **nothing**
 
 | id | She taps | On the | When she's feeling |
 |---|---|---|---|
@@ -43,7 +47,7 @@ Answers today: Fair Play Deck (Under $25)
 
 ### identity
 
-Answers today: Matrescence (audiobook) (Free)
+Answers today: **nothing**
 
 | id | She taps | On the | When she's feeling |
 |---|---|---|---|
@@ -54,7 +58,7 @@ Answers today: Matrescence (audiobook) (Free)
 
 ### isolation
 
-Answers today: PSI free online support groups (Free), Your Village (Free)
+Answers today: **nothing**
 
 | id | She taps | On the | When she's feeling |
 |---|---|---|---|
@@ -66,7 +70,7 @@ Answers today: PSI free online support groups (Free), Your Village (Free)
 
 ### meals
 
-Answers today: Meal Train (Free), Daily Harvest New Mom bundle ($25 - $75)
+Answers today: **nothing**
 
 | id | She taps | On the | When she's feeling |
 |---|---|---|---|
@@ -92,7 +96,7 @@ Answers today: Your Journal (Free)
 
 ### overstimulated
 
-Answers today: Loop Engage 2 ($25 - $75)
+Answers today: **nothing**
 
 | id | She taps | On the | When she's feeling |
 |---|---|---|---|
@@ -123,7 +127,6 @@ Mostly positive states, where there is nothing to offer and nothing wrong with t
 | 10 | Small worries in the background | Mind | Okay |
 | 38 | Sleep was alright | Body | Okay |
 | 39 | Body feels neutral | Body | Okay |
-| 40 | Carrying some tension | Body | Okay |
 | 70 | Emotionally steady | Heart | Okay |
 | 71 | Okay but a bit flat | Heart | Okay |
 | 72 | Mild frustration in the background | Heart | Okay |

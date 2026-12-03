@@ -79,7 +79,7 @@ export const PHYSICAL_INDICATORS: Indicator[] = [
   // Okay
   { id: 'p9',  indicator_id: 38, mood_label: 'Okay', label: 'Sleep was alright', regulation_type: 'Physical', description: '', emoji: '🌙', signal: null },
   { id: 'p10', indicator_id: 39, mood_label: 'Okay', label: 'Body feels neutral', regulation_type: 'Physical', description: '', emoji: '😌', signal: null },
-  { id: 'p11', indicator_id: 40, mood_label: 'Okay', label: 'Carrying some tension', regulation_type: 'Physical', description: '', emoji: '😤', signal: null },
+  { id: 'p11', indicator_id: 40, mood_label: 'Okay', label: 'Carrying some tension', regulation_type: 'Physical', description: '', emoji: '😤', signal: 'body tension' },
   { id: 'p12', indicator_id: 41, mood_label: 'Okay', label: 'A bit tired but managing', regulation_type: 'Physical', description: '', emoji: '😐', signal: 'body tension' },
   { id: 'p13', indicator_id: 42, mood_label: 'Okay', label: 'My shoulders are tight', regulation_type: 'Physical', description: '', emoji: '🤔', signal: 'body tension' },
 
