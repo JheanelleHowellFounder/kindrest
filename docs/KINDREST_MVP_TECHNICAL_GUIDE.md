@@ -2266,8 +2266,172 @@ Shipped as `676f920` and `9a9484d`.
 window. Untick to bring it back. Never delete the row.
 
 
+---
+
+## The Support Card — 3 December 2026
+
+The first thing in Kindrest that points a mother outside the app. It returns
+nothing most of the time, by design.
+
+Plan and reasoning: `docs/support-plan.md`. The tap map: `npm run tapmap`.
+
+### What a tap means
+
+Every check-in option now carries a **signal** — what she is actually telling
+us — stored on the indicator in `lib/mock-data.ts`:
+
+`overstimulated · sleep · body tension · body recovery · feeding pain ·
+mental load · household/partner · meals · isolation · identity`
+
+Deliberately not `regulation_type`, which steers recommendation scoring. A tap
+can be Physical and still point at `meals`. Signals cross the three screens:
+`overstimulated` is reachable from all of them, `sleep` and `identity` from
+two.
+
+**34 of 71 taps carry a signal.** The rest are mostly positive states, where
+there is nothing to offer and nothing wrong with that.
+
+The server receives tap **labels**, not ids, so `signalsFromLabels()` looks
+them up from the same file the labels live in — rewording a label moves its
+signal with it instead of silently breaking the map.
+
+Six taps were relabelled in place, keeping their ids, to reach needs the old
+wording could not: "Hard to concentrate" became "I'm carrying it all on my
+own", "Body feels heavy" became "I'm touched out", and so on.
+
+### Seeing the map
+
+`npm run tapmap` writes `docs/tap-map.md` and `docs/tap-map.csv` from the
+source and the live Support Library.
+
+This exists because the mapping lived in 71 lines of TypeScript with the
+signal at the end of each one, so every mapping decision was approved by
+someone who could not read it, and a hand-written version went stale inside a
+day. **The sync is one-way**: edits made in the Airtable `Tap Map` table do
+not reach the app and are overwritten on the next run.
+
+### The decision
+
+`lib/support-policy.ts` holds every rule and imports nothing that touches a
+network. `lib/support-decision.ts` is the shell that fetches what it needs.
+That split is what makes the cases that matter testable — distress in the last
+24 hours is otherwise almost impossible to reproduce — and the policy could
+not be tested at all while it transitively imported Airtable's `cache()`.
+
+Ordered cheapest-stop-first, because it runs on every care kit and usually
+returns null:
+
+| | | |
+|---|---|---|
+| 1 | map her taps | no IO at all |
+| 2 | her history | one read; the once-a-day rule ends most days here |
+| 3 | the library | cached, and picks the candidate |
+| 4 | safety | two reads, in parallel, only once there is a candidate |
+
+**Safety is last because it is the most expensive and least often decisive,
+but it still gates the return.** Nothing is handed back without it having run.
+
+### The rules
+
+- **One support a day.**
+- **Dismissed never returns.**
+- **Cooldown by outcome**, not a flat window: opened → 14 days; shown and not
+  opened → 5 days; shown three times and never opened → stops permanently, a
+  no she never had to say out loud.
+- **Hard days** (`overwhelmed`, `struggling`) see only supports marked
+  `Hard day OK`.
+- **Stage** must match, or be `all`.
+- **Silence** if anything she wrote in the last 24 hours trips `assessSafety`,
+  or today's glimmer is `heavy`. Never skipped, including for the admin test
+  flag.
+- **Priority** when she taps several: isolation, meals, mental load,
+  overstimulated, body tension, household/partner, identity, sleep, body
+  recovery, feeding pain. Cheapest first within a signal, Free genuinely
+  first. An unmatched higher-priority signal falls through rather than
+  swallowing the turn.
+
+### The name slot
+
+A `whyItHelps` line may contain `{name}`, filled from her support circle and
+rotating daily. Same convention as the Rest Card's bingo copy. With no circle
+the slot and any comma before it are removed, so the line still reads.
+
+Deliberately **not** chosen by relationship. `peopleLines()` already records
+why: nobody fills in "best for", and choosing by label picked the husband four
+times out of five, which lands badly for a mother whose partner is part of
+what is heavy.
+
+### Recording
+
+`POST /api/support-event` is the only writer of `support_suggestions`, and the
+table has no insert policy, so a row can only appear through a verified
+session. That is what makes the cooldowns trustworthy.
+
+**`shown` means shown** — it fires from the client when the card reaches the
+screen, never when the server decides it. The decision records nothing.
+
+Analytics (`support_shown`, `support_opened`, `support_dismissed`) carry the
+support id and nothing else. Not the signal, not her mood, not her taps.
+
+### Test mode
+
+`/check-in?supportTest=1` skips once-a-day, the cooldowns and dismissed.
+Never safety, never the hard-day rule. The server verifies the caller is an
+admin, so the flag alone proves nothing, and the card shows a **test mode**
+badge so it is never mistaken for real behaviour.
+
+### The Support Library
+
+Airtable, twelve columns, read by `getSupportLibrary()` with a 60s window.
+
+**`active === true` with no probe**, unlike `getRestCardSquares` and
+`getCareKitLines`. Those ask whether any row carries the field so a table
+predating the column still works, which means an untouched table reads as
+all-active. That default is wrong here: a row is unreviewed until a human says
+otherwise, and some are clinical. Absent must mean hidden.
+
+Rows with no name, no link or no signal are dropped.
+
+### Things to know
+
+- **`support_id` is text, not a foreign key.** The library lives in Airtable
+  and rows get renamed or deleted; that must never break her history.
+- **Airtable batch writes are not atomic.** Ten records per request: a failure
+  in the second batch leaves the first ten written.
+- **`typecast` cannot create select options** with this token. A new option is
+  a manual step.
+- **An empty library is safe.** The decision returns null and the care kit
+  behaves exactly as it did before the card existed.
+
+### Files
+
+| File | |
+|---|---|
+| `lib/support-policy.ts` | the rules, no IO |
+| `lib/support-decision.ts` | the shell, and the name slot |
+| `lib/support-policy.test.ts` | 42 tests, `npm run test:support` |
+| `lib/airtable.ts` | `getSupportLibrary()` |
+| `app/api/support-event/route.ts` | the only writer |
+| `supabase/support-suggestions.sql` | the table |
+| `scripts/tap-map.mjs` | `npm run tapmap` |
+| `components/check-in/CheckInFlow.tsx` | the card |
+
+Shipped as `21bd6fb` through `0ef81a0`.
+
+
 
 ## Feature Log
+
+**3 December 2026 — The support card.** Every check-in tap now carries a
+signal, and the server may offer one piece of outside support — usually none.
+One a day, never after a dismissal, cooldown by what she did rather than a
+flat window, nothing on a hard day that is not marked safe for one, and
+silence entirely if anything she wrote in the last 24 hours trips the safety
+check. The policy is split from the IO so those cases are testable; the
+ordering stops cheapest-first so most check-ins read nothing at all. The tap
+map is finally viewable with `npm run tapmap`, generated from source so it
+cannot drift.
+
 
 **24 November 2026 — The recommendations reset.** A read-only audit of all 60
 recs found the real problem was not wording but capacity: ten of the twelve
@@ -2559,4 +2723,4 @@ If they can explain all five clearly, they're ready to work on Kindrest.
 
 ---
 
-*This document was last updated 24 November 2026. If significant changes are made to the architecture, update this guide so the next person has an accurate map.*
+*This document was last updated 3 December 2026. If significant changes are made to the architecture, update this guide so the next person has an accurate map.*
