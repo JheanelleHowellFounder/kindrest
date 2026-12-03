@@ -11,17 +11,14 @@ Every option a mother can tap during a check-in, what it means, and what she get
 | Signal | Taps | What she gets today |
 |---|---|---|
 | **body tension** | 6 | SunnyBay neck and shoulder wrap (Under $25) |
-| **doing well** | 26 | **nothing** |
+| **doing well** | 26 | Rest Card Bingo (Free), Your Rest Card (Free) |
 | **household/partner** | 1 | Maple (Free), Give InKind (Free), Skylight Calendar ($75+) |
-| **identity** | 4 | The Motherkind Podcast (Free), Welcome Mama (Free) |
+| **identity** | 4 | The Motherkind Podcast (Free), Your Journal: who you are (Free), Welcome Mama (Free) |
 | **isolation** | 5 | PSI Online Support Groups (Free), Peanut (Free), Mocha Moms ($25 - $75) |
 | **meals** | 2 | Give InKind (Free), Meal Train (Free) |
 | **mental load** | 10 | Maple (Free), Give InKind (Free), Skylight Calendar ($75+), Your Journal (Free) |
 | **overstimulated** | 3 | Loop Engage 2 ($25 - $75), Sensational Moms (Free) |
 | **sleep** | 4 | Give InKind (Free), Ask your village (Free) |
-
-> **1 signal currently resolve to nothing:** `doing well`.
-> She can say it, and the support card has no answer. Whether that is a gap or the right silence is a judgement call per signal.
 
 ## Where every signal is routed
 
@@ -32,9 +29,9 @@ saying something and getting nothing specific back.
 | Signal | Taps | Care kit routes it? | Support card |
 |---|---|---|---|
 | **body tension** | 6 | yes → Physical / Movement | SunnyBay neck and shoulder wrap (Under $25) |
-| **doing well** | 26 | **no** | **nothing** |
+| **doing well** | 26 | **no** | Rest Card Bingo (Free), Your Rest Card (Free) |
 | **household/partner** | 1 | **no** | Maple (Free), Give InKind (Free), Skylight Calendar ($75+) |
-| **identity** | 4 | yes → Identity / Reflection | The Motherkind Podcast (Free), Welcome Mama (Free) |
+| **identity** | 4 | yes → Identity / Reflection | The Motherkind Podcast (Free), Your Journal: who you are (Free), Welcome Mama (Free) |
 | **isolation** | 5 | yes → Relational / Connection | PSI Online Support Groups (Free), Peanut (Free), Mocha Moms ($25 - $75) |
 | **meals** | 2 | **no** | Give InKind (Free), Meal Train (Free) |
 | **mental load** | 10 | yes → Mental / Practical Support | Maple (Free), Give InKind (Free), Skylight Calendar ($75+), Your Journal (Free) |
@@ -62,36 +59,36 @@ Support card: SunnyBay neck and shoulder wrap (Under $25)
 
 **The care kit does not route this signal.** She taps it and the kit scores as if she had said nothing.
 
-Support card: **nothing**
+Support card: Rest Card Bingo (Free), Your Rest Card (Free)
 
 | id | She taps | On the | When she's feeling | Care kit gives her | Support card |
 |---|---|---|---|---|---|
-| 5 | My mind feels fairly clear | Mind | Good | not routed yet — kit ignores this tap | nothing |
-| 6 | I can focus when I need to | Mind | Good | not routed yet — kit ignores this tap | nothing |
-| 7 | I'm thinking things through well | Mind | Good | not routed yet — kit ignores this tap | nothing |
-| 8 | I'm managing my thoughts | Mind | Good | not routed yet — kit ignores this tap | nothing |
-| 34 | Energy is decent | Body | Good | not routed yet — kit ignores this tap | nothing |
-| 35 | Sleep was okay | Body | Good | not routed yet — kit ignores this tap | nothing |
-| 36 | Body feels pretty good | Body | Good | not routed yet — kit ignores this tap | nothing |
-| 37 | I feel rested enough | Body | Good | not routed yet — kit ignores this tap | nothing |
-| 65 | Feeling content | Heart | Good | not routed yet — kit ignores this tap | nothing |
-| 66 | Feeling hopeful | Heart | Good | not routed yet — kit ignores this tap | nothing |
-| 67 | I have patience today | Heart | Good | not routed yet — kit ignores this tap | nothing |
-| 68 | I feel connected to myself | Heart | Good | not routed yet — kit ignores this tap | nothing |
-| 69 | Feeling emotionally steady | Heart | Good | not routed yet — kit ignores this tap | nothing |
-| 1 | I feel clear and focused | Mind | Thriving | not routed yet — kit ignores this tap | nothing |
-| 2 | I'm in a creative flow | Mind | Thriving | not routed yet — kit ignores this tap | nothing |
-| 3 | I feel mentally sharp today | Mind | Thriving | not routed yet — kit ignores this tap | nothing |
-| 4 | I'm fully present | Mind | Thriving | not routed yet — kit ignores this tap | nothing |
-| 30 | My body feels energized | Body | Thriving | not routed yet — kit ignores this tap | nothing |
-| 31 | I slept really well | Body | Thriving | not routed yet — kit ignores this tap | nothing |
-| 32 | I feel physically strong | Body | Thriving | not routed yet — kit ignores this tap | nothing |
-| 33 | My body feels light and free | Body | Thriving | not routed yet — kit ignores this tap | nothing |
-| 60 | Feeling genuinely joyful | Heart | Thriving | not routed yet — kit ignores this tap | nothing |
-| 61 | I feel deeply connected | Heart | Thriving | not routed yet — kit ignores this tap | nothing |
-| 62 | Feeling proud of myself | Heart | Thriving | not routed yet — kit ignores this tap | nothing |
-| 63 | I feel at peace | Heart | Thriving | not routed yet — kit ignores this tap | nothing |
-| 64 | Grateful and fully present | Heart | Thriving | not routed yet — kit ignores this tap | nothing |
+| 5 | My mind feels fairly clear | Mind | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 6 | I can focus when I need to | Mind | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 7 | I'm thinking things through well | Mind | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 8 | I'm managing my thoughts | Mind | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 34 | Energy is decent | Body | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 35 | Sleep was okay | Body | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 36 | Body feels pretty good | Body | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 37 | I feel rested enough | Body | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 65 | Feeling content | Heart | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 66 | Feeling hopeful | Heart | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 67 | I have patience today | Heart | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 68 | I feel connected to myself | Heart | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 69 | Feeling emotionally steady | Heart | Good | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 1 | I feel clear and focused | Mind | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 2 | I'm in a creative flow | Mind | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 3 | I feel mentally sharp today | Mind | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 4 | I'm fully present | Mind | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 30 | My body feels energized | Body | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 31 | I slept really well | Body | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 32 | I feel physically strong | Body | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 33 | My body feels light and free | Body | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 60 | Feeling genuinely joyful | Heart | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 61 | I feel deeply connected | Heart | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 62 | Feeling proud of myself | Heart | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 63 | I feel at peace | Heart | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
+| 64 | Grateful and fully present | Heart | Thriving | not routed yet — kit ignores this tap | Rest Card Bingo (Free) · Your Rest Card (Free) |
 
 ### household/partner
 
@@ -107,14 +104,14 @@ Support card: Maple (Free), Give InKind (Free), Skylight Calendar ($75+)
 
 Care kit routes this to **Identity** / **Reflection** recs.
 
-Support card: The Motherkind Podcast (Free), Welcome Mama (Free)
+Support card: The Motherkind Podcast (Free), Your Journal: who you are (Free), Welcome Mama (Free)
 
 | id | She taps | On the | When she's feeling | Care kit gives her | Support card |
 |---|---|---|---|---|---|
-| 22 | I'm completely on autopilot | Mind | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | nothing — no hard-day-safe option |
-| 82 | I feel disconnected from myself | Heart | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | nothing — no hard-day-safe option |
-| 84 | I feel like I'm failing | Heart | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | nothing — no hard-day-safe option |
-| 12 | I'm a bit on autopilot | Mind | Okay | #52 Check in: what emotion is actually here right now? · #11 Celebrate one small win · #64 Write a letter to yourself from six months ago | The Motherkind Podcast (Free) · Welcome Mama (Free) |
+| 22 | I'm completely on autopilot | Mind | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | Your Journal: who you are (Free) |
+| 82 | I feel disconnected from myself | Heart | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | Your Journal: who you are (Free) |
+| 84 | I feel like I'm failing | Heart | Overwhelmed | #32 Name one thing that is still yours · #30 Write one compassionate sentence to yourself | Your Journal: who you are (Free) |
+| 12 | I'm a bit on autopilot | Mind | Okay | #52 Check in: what emotion is actually here right now? · #11 Celebrate one small win · #64 Write a letter to yourself from six months ago | The Motherkind Podcast (Free) · Your Journal: who you are (Free) · Welcome Mama (Free) |
 
 ### isolation
 
