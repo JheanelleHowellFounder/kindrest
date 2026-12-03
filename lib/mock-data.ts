@@ -30,16 +30,16 @@ export const MOODS: Mood[] = [
 
 export const MENTAL_INDICATORS: Indicator[] = [
   // Thriving (Great)
-  { id: 'm1', indicator_id: 1, mood_label: 'Great', label: 'I feel clear and focused', regulation_type: 'Mental', description: '', emoji: '🧠', signal: null },
-  { id: 'm2', indicator_id: 2, mood_label: 'Great', label: 'I\'m in a creative flow', regulation_type: 'Mental', description: '', emoji: '✨', signal: null },
-  { id: 'm3', indicator_id: 3, mood_label: 'Great', label: 'I feel mentally sharp today', regulation_type: 'Mental', description: '', emoji: '💡', signal: null },
-  { id: 'm4', indicator_id: 4, mood_label: 'Great', label: 'I\'m fully present', regulation_type: 'Mental', description: '', emoji: '🎯', signal: null },
+  { id: 'm1', indicator_id: 1, mood_label: 'Great', label: 'I feel clear and focused', regulation_type: 'Mental', description: '', emoji: '🧠', signal: 'doing well' },
+  { id: 'm2', indicator_id: 2, mood_label: 'Great', label: 'I\'m in a creative flow', regulation_type: 'Mental', description: '', emoji: '✨', signal: 'doing well' },
+  { id: 'm3', indicator_id: 3, mood_label: 'Great', label: 'I feel mentally sharp today', regulation_type: 'Mental', description: '', emoji: '💡', signal: 'doing well' },
+  { id: 'm4', indicator_id: 4, mood_label: 'Great', label: 'I\'m fully present', regulation_type: 'Mental', description: '', emoji: '🎯', signal: 'doing well' },
 
   // Good
-  { id: 'm5', indicator_id: 5, mood_label: 'Good', label: 'My mind feels fairly clear', regulation_type: 'Mental', description: '', emoji: '🧠', signal: null },
-  { id: 'm6', indicator_id: 6, mood_label: 'Good', label: 'I can focus when I need to', regulation_type: 'Mental', description: '', emoji: '🎯', signal: null },
-  { id: 'm7', indicator_id: 7, mood_label: 'Good', label: 'I\'m thinking things through well', regulation_type: 'Mental', description: '', emoji: '💭', signal: null },
-  { id: 'm8', indicator_id: 8, mood_label: 'Good', label: 'I\'m managing my thoughts', regulation_type: 'Mental', description: '', emoji: '📋', signal: null },
+  { id: 'm5', indicator_id: 5, mood_label: 'Good', label: 'My mind feels fairly clear', regulation_type: 'Mental', description: '', emoji: '🧠', signal: 'doing well' },
+  { id: 'm6', indicator_id: 6, mood_label: 'Good', label: 'I can focus when I need to', regulation_type: 'Mental', description: '', emoji: '🎯', signal: 'doing well' },
+  { id: 'm7', indicator_id: 7, mood_label: 'Good', label: 'I\'m thinking things through well', regulation_type: 'Mental', description: '', emoji: '💭', signal: 'doing well' },
+  { id: 'm8', indicator_id: 8, mood_label: 'Good', label: 'I\'m managing my thoughts', regulation_type: 'Mental', description: '', emoji: '📋', signal: 'doing well' },
 
   // Okay
   { id: 'm9',  indicator_id: 9,  mood_label: 'Okay', label: 'My mind is mostly clear', regulation_type: 'Mental', description: '', emoji: '🧠', signal: null },
@@ -65,16 +65,16 @@ export const MENTAL_INDICATORS: Indicator[] = [
 
 export const PHYSICAL_INDICATORS: Indicator[] = [
   // Thriving (Great)
-  { id: 'p1', indicator_id: 30, mood_label: 'Great', label: 'My body feels energized', regulation_type: 'Physical', description: '', emoji: '⚡', signal: null },
-  { id: 'p2', indicator_id: 31, mood_label: 'Great', label: 'I slept really well', regulation_type: 'Physical', description: '', emoji: '🌙', signal: null },
-  { id: 'p3', indicator_id: 32, mood_label: 'Great', label: 'I feel physically strong', regulation_type: 'Physical', description: '', emoji: '💪', signal: null },
-  { id: 'p4', indicator_id: 33, mood_label: 'Great', label: 'My body feels light and free', regulation_type: 'Physical', description: '', emoji: '🌿', signal: null },
+  { id: 'p1', indicator_id: 30, mood_label: 'Great', label: 'My body feels energized', regulation_type: 'Physical', description: '', emoji: '⚡', signal: 'doing well' },
+  { id: 'p2', indicator_id: 31, mood_label: 'Great', label: 'I slept really well', regulation_type: 'Physical', description: '', emoji: '🌙', signal: 'doing well' },
+  { id: 'p3', indicator_id: 32, mood_label: 'Great', label: 'I feel physically strong', regulation_type: 'Physical', description: '', emoji: '💪', signal: 'doing well' },
+  { id: 'p4', indicator_id: 33, mood_label: 'Great', label: 'My body feels light and free', regulation_type: 'Physical', description: '', emoji: '🌿', signal: 'doing well' },
 
   // Good
-  { id: 'p5', indicator_id: 34, mood_label: 'Good', label: 'Energy is decent', regulation_type: 'Physical', description: '', emoji: '👍', signal: null },
-  { id: 'p6', indicator_id: 35, mood_label: 'Good', label: 'Sleep was okay', regulation_type: 'Physical', description: '', emoji: '🌙', signal: null },
-  { id: 'p7', indicator_id: 36, mood_label: 'Good', label: 'Body feels pretty good', regulation_type: 'Physical', description: '', emoji: '😊', signal: null },
-  { id: 'p8', indicator_id: 37, mood_label: 'Good', label: 'I feel rested enough', regulation_type: 'Physical', description: '', emoji: '✨', signal: null },
+  { id: 'p5', indicator_id: 34, mood_label: 'Good', label: 'Energy is decent', regulation_type: 'Physical', description: '', emoji: '👍', signal: 'doing well' },
+  { id: 'p6', indicator_id: 35, mood_label: 'Good', label: 'Sleep was okay', regulation_type: 'Physical', description: '', emoji: '🌙', signal: 'doing well' },
+  { id: 'p7', indicator_id: 36, mood_label: 'Good', label: 'Body feels pretty good', regulation_type: 'Physical', description: '', emoji: '😊', signal: 'doing well' },
+  { id: 'p8', indicator_id: 37, mood_label: 'Good', label: 'I feel rested enough', regulation_type: 'Physical', description: '', emoji: '✨', signal: 'doing well' },
 
   // Okay
   { id: 'p9',  indicator_id: 38, mood_label: 'Okay', label: 'Sleep was alright', regulation_type: 'Physical', description: '', emoji: '🌙', signal: null },
@@ -100,18 +100,18 @@ export const PHYSICAL_INDICATORS: Indicator[] = [
 
 export const EMOTIONAL_INDICATORS: Indicator[] = [
   // Thriving (Great)
-  { id: 'e1', indicator_id: 60, mood_label: 'Great', label: 'Feeling genuinely joyful', regulation_type: 'Emotional', description: '', emoji: '😊', signal: null },
-  { id: 'e2', indicator_id: 61, mood_label: 'Great', label: 'I feel deeply connected', regulation_type: 'Emotional', description: '', emoji: '💕', signal: null },
-  { id: 'e3', indicator_id: 62, mood_label: 'Great', label: 'Feeling proud of myself', regulation_type: 'Emotional', description: '', emoji: '🌟', signal: null },
-  { id: 'e4', indicator_id: 63, mood_label: 'Great', label: 'I feel at peace', regulation_type: 'Emotional', description: '', emoji: '🕊️', signal: null },
-  { id: 'e5', indicator_id: 64, mood_label: 'Great', label: 'Grateful and fully present', regulation_type: 'Emotional', description: '', emoji: '✨', signal: null },
+  { id: 'e1', indicator_id: 60, mood_label: 'Great', label: 'Feeling genuinely joyful', regulation_type: 'Emotional', description: '', emoji: '😊', signal: 'doing well' },
+  { id: 'e2', indicator_id: 61, mood_label: 'Great', label: 'I feel deeply connected', regulation_type: 'Emotional', description: '', emoji: '💕', signal: 'doing well' },
+  { id: 'e3', indicator_id: 62, mood_label: 'Great', label: 'Feeling proud of myself', regulation_type: 'Emotional', description: '', emoji: '🌟', signal: 'doing well' },
+  { id: 'e4', indicator_id: 63, mood_label: 'Great', label: 'I feel at peace', regulation_type: 'Emotional', description: '', emoji: '🕊️', signal: 'doing well' },
+  { id: 'e5', indicator_id: 64, mood_label: 'Great', label: 'Grateful and fully present', regulation_type: 'Emotional', description: '', emoji: '✨', signal: 'doing well' },
 
   // Good
-  { id: 'e6', indicator_id: 65, mood_label: 'Good', label: 'Feeling content', regulation_type: 'Emotional', description: '', emoji: '😊', signal: null },
-  { id: 'e7', indicator_id: 66, mood_label: 'Good', label: 'Feeling hopeful', regulation_type: 'Emotional', description: '', emoji: '🌟', signal: null },
-  { id: 'e8', indicator_id: 67, mood_label: 'Good', label: 'I have patience today', regulation_type: 'Emotional', description: '', emoji: '🕊️', signal: null },
-  { id: 'e9', indicator_id: 68, mood_label: 'Good', label: 'I feel connected to myself', regulation_type: 'Emotional', description: '', emoji: '💕', signal: null },
-  { id: 'e10', indicator_id: 69, mood_label: 'Good', label: 'Feeling emotionally steady', regulation_type: 'Emotional', description: '', emoji: '🌿', signal: null },
+  { id: 'e6', indicator_id: 65, mood_label: 'Good', label: 'Feeling content', regulation_type: 'Emotional', description: '', emoji: '😊', signal: 'doing well' },
+  { id: 'e7', indicator_id: 66, mood_label: 'Good', label: 'Feeling hopeful', regulation_type: 'Emotional', description: '', emoji: '🌟', signal: 'doing well' },
+  { id: 'e8', indicator_id: 67, mood_label: 'Good', label: 'I have patience today', regulation_type: 'Emotional', description: '', emoji: '🕊️', signal: 'doing well' },
+  { id: 'e9', indicator_id: 68, mood_label: 'Good', label: 'I feel connected to myself', regulation_type: 'Emotional', description: '', emoji: '💕', signal: 'doing well' },
+  { id: 'e10', indicator_id: 69, mood_label: 'Good', label: 'Feeling emotionally steady', regulation_type: 'Emotional', description: '', emoji: '🌿', signal: 'doing well' },
 
   // Okay
   { id: 'e11', indicator_id: 70, mood_label: 'Okay', label: 'Emotionally steady', regulation_type: 'Emotional', description: '', emoji: '🎭', signal: null },

@@ -110,6 +110,7 @@ export const NOT_ROUTED: Partial<Record<SupportSignal, string>> = {
   'household/partner': 'One tap, and the kit holds nothing that takes a task off her plate. Maple and Give InKind answer it.',
   'feeding pain': 'No tap maps to this signal, so a mother cannot reach it at all.',
   'body recovery': 'No tap maps to this signal, so a mother cannot reach it at all.',
+  'doing well': 'Not a barrier, so there is nothing to lower. The Expand and Anchor pools already answer a good day — savour it, celebrate it, mark it. This signal exists for the support slot, which points her at her own Rest Card.',
 }
 
 /**

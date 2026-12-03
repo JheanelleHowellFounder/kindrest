@@ -30,6 +30,9 @@ const SIGNAL_PRIORITY: Signal[] = [
   'sleep',
   'body recovery',
   'feeding pain',
+  // Last, and it never competes: a mother is either having a good day or she is
+  // not, and no Good or Thriving tap carries any other signal.
+  'doing well',
 ]
 
 /**

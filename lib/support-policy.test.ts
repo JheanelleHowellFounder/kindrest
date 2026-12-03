@@ -69,7 +69,21 @@ test('no mapped taps returns null', () => {
 })
 
 test('unmapped taps are dropped, not guessed at', () => {
-  assert.deepEqual(taps('Feeling hopeful', 'I feel at peace'), [])
+  // Okay-day taps that carry nothing. Good and Thriving taps used to be the
+  // example here; they now carry `doing well`.
+  assert.deepEqual(taps('My mind is mostly clear', 'Emotionally steady'), [])
+})
+
+test('Good and Thriving taps carry "doing well"', () => {
+  assert.deepEqual(taps('I feel clear and focused'), ['doing well'])
+  assert.deepEqual(taps('Feeling hopeful'), ['doing well'])
+})
+
+test('"doing well" with no library row still returns null, not a broken card', () => {
+  // True until the founder adds the Rest Card rows. The failure mode to avoid
+  // is a card with no name or link, not an empty slot.
+  const r = chooseSupport({ ...base, signals: taps('I feel clear and focused'), mood: 'good' })
+  assert.equal(r, null)
 })
 
 test('mental load reaches the journal', () => {
@@ -344,7 +358,7 @@ function spyReaders(over: Partial<{
 test('no tap maps to a signal: nothing is read at all', async () => {
   const { readers, calls } = spyReaders()
   const r = await runSupportDecision(
-    { signals: taps('I feel clear and focused'), mood: 'good', isSwap: false },
+    { signals: taps('My mind is mostly clear'), mood: 'okay', isSwap: false },
     readers
   )
   assert.equal(r, null)

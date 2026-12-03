@@ -20,6 +20,7 @@ import type { Recommendation, SupportSignal } from './types'
 const ALL_SIGNALS: SupportSignal[] = [
   'overstimulated', 'sleep', 'body tension', 'body recovery', 'feeding pain',
   'mental load', 'household/partner', 'meals', 'isolation', 'identity',
+  'doing well',
 ]
 
 const rec = (

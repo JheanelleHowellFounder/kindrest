@@ -66,6 +66,13 @@ export type SupportSignal =
   | 'meals'
   | 'isolation'
   | 'identity'
+  /**
+   * The only signal that is not a barrier. Carried by all 26 Good and Thriving
+   * taps, so that her best days stop being the ones where the support slot sits
+   * empty. It points her at her own Rest Card — a record of what she has
+   * already done, not another thing to do.
+   */
+  | 'doing well'
 
 export interface Indicator {
   id: string
