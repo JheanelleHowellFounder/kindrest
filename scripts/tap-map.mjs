@@ -97,15 +97,135 @@ async function loadSupports() {
     // Same filter as getSupportLibrary: a missing tick is always hidden.
     return out
       .filter(r => r.fields.active === true && r.fields.Name && r.fields.Link)
-      .map(r => ({ name: r.fields.Name, signals: r.fields.Signals ?? [], cost: r.fields.Cost ?? null }))
+      .map(r => ({
+        name: r.fields.Name,
+        signals: r.fields.Signals ?? [],
+        cost: r.fields.Cost ?? null,
+        hardDayOk: r.fields['Hard day OK'] === true,
+        stages: r.fields.Stage ?? ['all'],
+      }))
   } catch {
     return null
   }
 }
 
+/** Every care kit recommendation, so we can show what a signal routes to. */
+async function loadRecs() {
+  const token = env.AIRTABLE_TOKEN || env.AIRTABLE_API_KEY || env.AIRTABLE_PAT
+  const base = env.AIRTABLE_BASE_ID
+  if (!token || !base) return null
+  try {
+    const out = []
+    let offset
+    for (let page = 0; page < 20; page++) {
+      const url = new URL(`https://api.airtable.com/v0/${base}/Recommendations`)
+      if (offset) url.searchParams.set('offset', offset)
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      if (!res.ok) return null
+      const json = await res.json()
+      out.push(...json.records)
+      offset = json.offset
+      if (!offset) break
+    }
+    return out.filter(r => r.fields.retired !== true).map(r => r.fields)
+  } catch {
+    return null
+  }
+}
+
+// ─── The two routing rules, read from source so they cannot drift ────────────
+
+/** SIGNAL_TARGETS in lib/recommendation-engine.ts — signal → kind of rec. */
+function parseSignalTargets() {
+  const src = read('lib/recommendation-engine.ts')
+  const block = src.match(/export const SIGNAL_TARGETS[^=]*=\s*\{([\s\S]*?)\n\}/)
+  const out = {}
+  if (!block) return out
+  // Keys may be bare (overstimulated:) or quoted ('mental load':).
+  const re = /(?:'([^']+)'|([A-Za-z][\w]*))\s*:\s*\{\s*types:\s*\[([^\]]*)\],\s*categories:\s*\[([^\]]*)\]\s*\}/g
+  let m
+  while ((m = re.exec(block[1]))) {
+    const list = s => s.split(',').map(x => x.trim().replace(/^'|'$/g, '')).filter(Boolean)
+    out[m[1] ?? m[2]] = { types: list(m[3]), categories: list(m[4]) }
+  }
+  return out
+}
+
+/** ANSWERED_BY_CARE_KIT in lib/support-policy.ts — signals the card declines. */
+function parseAnsweredByCareKit() {
+  const src = read('lib/support-policy.ts')
+  const m = src.match(/ANSWERED_BY_CARE_KIT\s*=\s*new Set<Signal>\(\[([^\]]*)\]\)/)
+  if (!m) return new Set()
+  return new Set(m[1].split(',').map(x => x.trim().replace(/^'|'$/g, '')).filter(Boolean))
+}
+
+/** PHASE_MAP — the mood she sees decides which pool of recs she can reach. */
+const PHASE_BY_MOOD = {
+  Overwhelmed: 'Contain',
+  Struggling: 'Stabilize',
+  Okay: 'Maintain',
+  Good: 'Expand',
+  Thriving: 'Anchor',
+}
+const HARD_DAY = new Set(['Overwhelmed', 'Struggling'])
+
 // ─── Write ───────────────────────────────────────────────────────────────────
 const taps = parseTaps()
 const supports = await loadSupports()
+const recs = await loadRecs()
+const SIGNAL_TARGETS = parseSignalTargets()
+const ANSWERED_BY_CARE_KIT = parseAnsweredByCareKit()
+
+/**
+ * What the care kit does with this tap: the recs its signal boosts, inside the
+ * pool her mood actually puts her in. A signal with no SIGNAL_TARGETS entry
+ * boosts nothing — the kit still returns a kit, it just does not listen.
+ */
+function careKitFor(tap) {
+  if (!tap.signal) return ''
+  const t = SIGNAL_TARGETS[tap.signal]
+  if (!t) return 'not routed yet — kit ignores this tap'
+  if (!recs) return 'routed (no Airtable token)'
+  const phase = PHASE_BY_MOOD[tap.mood]
+  const hits = recs.filter(r =>
+    r.regulation_phase === phase &&
+    (t.types.includes(r.regulation_type) || t.categories.includes(r.category))
+  )
+  if (hits.length === 0) return `routed, but nothing matches in the ${phase} pool`
+  return hits
+    .sort((a, b) => a.capacity_level.localeCompare(b.capacity_level))
+    .map(r => `#${r.rec_id} ${r.title}`)
+    .join(' · ')
+}
+
+/** What the support card offers for this tap, with her mood's hard-day filter. */
+function supportFor(tap) {
+  if (!tap.signal) return ''
+  if (ANSWERED_BY_CARE_KIT.has(tap.signal)) return 'declines — the care kit answers this'
+  if (!supports) return 'unknown — no Airtable token'
+  const hard = HARD_DAY.has(tap.mood)
+  const hits = supports.filter(s =>
+    s.signals.includes(tap.signal) && (!hard || s.hardDayOk)
+  )
+  if (hits.length === 0) {
+    return hard ? 'nothing — no hard-day-safe option' : 'nothing'
+  }
+  return hits.map(s => `${s.name}${s.cost ? ` (${s.cost})` : ''}`).join(' · ')
+}
+
+/** One word for the kanban: is this tap actually answered by anything? */
+function statusFor(tap) {
+  if (!tap.signal) return 'no signal'
+  const kit = SIGNAL_TARGETS[tap.signal] ? careKitFor(tap) : ''
+  const kitAnswers = Boolean(kit) && kit.startsWith('#')
+  const sup = supportFor(tap)
+  const supAnswers = Boolean(sup) && !sup.startsWith('nothing') &&
+    !sup.startsWith('declines') && !sup.startsWith('unknown')
+  if (kitAnswers && supAnswers) return 'both'
+  if (kitAnswers) return 'care kit only'
+  if (supAnswers) return 'support card only'
+  return 'NOTHING'
+}
 
 const mapped = taps.filter(t => t.signal)
 const unmapped = taps.filter(t => !t.signal)
@@ -139,12 +259,30 @@ if (supports) {
   }
 }
 
+md += `## Where every signal is routed\n\n`
+md += `Two engines can answer a tap. The **care kit** is free, instant and hers; the\n`
+md += `**support card** points outside the app. A signal routed in neither is a mother\n`
+md += `saying something and getting nothing specific back.\n\n`
+md += `| Signal | Taps | Care kit routes it? | Support card |\n|---|---|---|---|\n`
+for (const s of signals) {
+  const routed = SIGNAL_TARGETS[s]
+    ? `yes → ${SIGNAL_TARGETS[s].types.join(', ')} / ${SIGNAL_TARGETS[s].categories.join(', ')}`
+    : '**no**'
+  const card = ANSWERED_BY_CARE_KIT.has(s) ? 'declines, by design' : answerFor(s)
+  md += `| **${s}** | ${bySignal(s).length} | ${routed} | ${card} |\n`
+}
+md += `\n`
+
 md += `## Every tap, by signal\n\n`
 for (const s of signals) {
   md += `### ${s}\n\n`
-  md += `Answers today: ${answerFor(s)}\n\n`
-  md += `| id | She taps | On the | When she's feeling |\n|---|---|---|---|\n`
-  for (const t of bySignal(s)) md += `| ${t.id} | ${t.label} | ${t.screen} | ${t.mood} |\n`
+  md += SIGNAL_TARGETS[s]
+    ? `Care kit routes this to **${SIGNAL_TARGETS[s].types.join(', ')}** / **${SIGNAL_TARGETS[s].categories.join(', ')}** recs.\n\n`
+    : `**The care kit does not route this signal.** She taps it and the kit scores as if she had said nothing.\n\n`
+  md += `Support card: ${ANSWERED_BY_CARE_KIT.has(s) ? 'declines, by design — the care kit answers it' : answerFor(s)}\n\n`
+  md += `| id | She taps | On the | When she's feeling | Care kit gives her | Support card |\n|---|---|---|---|---|---|\n`
+  for (const t of bySignal(s))
+    md += `| ${t.id} | ${t.label} | ${t.screen} | ${t.mood} | ${careKitFor(t) || '—'} | ${supportFor(t) || '—'} |\n`
   md += `\n`
 }
 
@@ -163,12 +301,72 @@ writeFileSync(resolve(root, 'docs/tap-map.md'), md)
 
 // CSV — for marking up in Airtable or Notion
 const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`
-let csv = 'id,label,screen,mood_she_sees,mood_label_internal,signal,answers_today\n'
-for (const t of [...mapped, ...unmapped].sort((a, b) => a.id - b.id)) {
+const ROWS = [...mapped, ...unmapped].sort((a, b) => a.id - b.id)
+let csv = 'id,label,screen,mood_she_sees,mood_label_internal,signal,care_kit_routes_to,support_card_offers,routing_status\n'
+for (const t of ROWS) {
   csv += [t.id, esc(t.label), t.screen, t.mood, t.moodLabel, esc(t.signal ?? ''),
-    esc(t.signal ? answerFor(t.signal).replace(/\*\*/g, '') : '')].join(',') + '\n'
+    esc(careKitFor(t)), esc(supportFor(t)), esc(statusFor(t))].join(',') + '\n'
 }
 writeFileSync(resolve(root, 'docs/tap-map.csv'), csv)
+
+// ─── Push the routing into the Airtable Tap Map, matched on id ───────────────
+// Only the three generated columns are written. Everything else in that table
+// is left alone. If the columns do not exist yet, Airtable says so by name and
+// we print the exact fix rather than failing silently.
+async function pushToAirtable() {
+  const token = env.AIRTABLE_TOKEN || env.AIRTABLE_API_KEY || env.AIRTABLE_PAT
+  const base = env.AIRTABLE_BASE_ID
+  if (!token || !base) return '(no Airtable token — skipped)'
+  const H = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+  const url = `https://api.airtable.com/v0/${base}/${encodeURIComponent('Tap Map')}`
+
+  const existing = []
+  let offset
+  for (let page = 0; page < 20; page++) {
+    const u = new URL(url)
+    if (offset) u.searchParams.set('offset', offset)
+    const res = await fetch(u, { headers: H })
+    if (!res.ok) return `could not read Tap Map (${res.status})`
+    const json = await res.json()
+    existing.push(...json.records)
+    offset = json.offset
+    if (!offset) break
+  }
+  const byId = new Map(existing.map(r => [r.fields.id, r.id]))
+
+  const updates = []
+  const missing = []
+  for (const t of ROWS) {
+    const recId = byId.get(t.id)
+    if (!recId) { missing.push(t.id); continue }
+    updates.push({
+      id: recId,
+      fields: {
+        care_kit_routes_to: careKitFor(t),
+        support_card_offers: supportFor(t),
+        routing_status: statusFor(t),
+      },
+    })
+  }
+
+  // 10 per request, and batches are not atomic — report what landed.
+  let done = 0
+  for (let i = 0; i < updates.length; i += 10) {
+    const res = await fetch(url, {
+      method: 'PATCH', headers: H,
+      body: JSON.stringify({ records: updates.slice(i, i + 10), typecast: true }),
+    })
+    if (!res.ok) {
+      const body = await res.text()
+      return `wrote ${done} of ${updates.length}, then failed: ${res.status} ${body.slice(0, 300)}`
+    }
+    done += updates.slice(i, i + 10).length
+  }
+  const note = missing.length ? ` (${missing.length} tap ids not in the table: ${missing.join(', ')})` : ''
+  return `updated ${done} of ${ROWS.length} rows${note}`
+}
+
+const pushed = process.argv.includes('--push') ? await pushToAirtable() : '(not pushed — pass --push)'
 
 console.log(`tap map written`)
 console.log(`  docs/tap-map.md   ${taps.length} taps, ${mapped.length} mapped across ${signals.length} signals`)
@@ -176,5 +374,10 @@ console.log(`  docs/tap-map.csv`)
 if (!supports) console.log(`  (no Airtable token — "what she gets" left unknown)`)
 else {
   const dead = signals.filter(s => !supports.some(x => x.signals.includes(s)))
-  if (dead.length) console.log(`  ⚠️  resolving to nothing: ${dead.join(', ')}`)
+  if (dead.length) console.log(`  ⚠️  support card resolves to nothing: ${dead.join(', ')}`)
 }
+const unrouted = signals.filter(s => !SIGNAL_TARGETS[s])
+if (unrouted.length) console.log(`  ⚠️  care kit does not route: ${unrouted.join(', ')}`)
+const nothing = ROWS.filter(t => statusFor(t) === 'NOTHING')
+if (nothing.length) console.log(`  ⚠️  ${nothing.length} taps answered by neither engine: ${nothing.map(t => t.id).join(', ')}`)
+console.log(`  Airtable Tap Map: ${pushed}`)
