@@ -51,6 +51,18 @@ const SIGNAL_PRIORITY: Signal[] = [
  */
 const ANSWERED_BY_CARE_KIT = new Set<Signal>(['overstimulated'])
 
+/**
+ * The two Rest Card rows, by the name they carry in Airtable.
+ *
+ * Matching on a name is not something to do twice. It is here because these
+ * two rows are one support with two voices, and nothing in the table says
+ * which is which — there is no variant column, and adding one for a single
+ * case would be worse. If either is renamed the policy falls through to the
+ * other rather than going silent, which is the safe direction.
+ */
+const REST_CARD_MARKED = 'Your Rest Card'
+const REST_CARD_EMPTY = 'Rest Card Bingo'
+
 /** Cheapest first within a signal. Free genuinely first, then ascending. */
 const COST_ORDER: Record<string, number> = {
   'Free': 0,
@@ -92,8 +104,11 @@ export function chooseSupport(input: {
   softNo: Set<string>
   dismissed: Set<string>
   supportTest?: boolean
+  /** Has she marked anything on her current Rest Card? Decides which voice. */
+  hasRestSquares?: boolean
 }): SupportSuggestion | null {
-  const { signals, mood, stage, pool, isSwap, unsafe, shownToday, cooling, softNo, dismissed, supportTest } = input
+  const { signals, mood, stage, pool, isSwap, unsafe, shownToday, cooling, softNo, dismissed, supportTest,
+    hasRestSquares = false } = input
 
   // A swap changes the recommendations, not the support. She keeps the card she
   // already has — re-deciding would make it flicker while she is choosing.
@@ -135,8 +150,21 @@ export function chooseSupport(input: {
   for (const signal of SIGNAL_PRIORITY) {
     if (!signals.includes(signal)) continue
     if (ANSWERED_BY_CARE_KIT.has(signal)) continue
-    const forSignal = eligible.filter(s => s.signals.includes(signal))
+    let forSignal = eligible.filter(s => s.signals.includes(signal))
     if (forSignal.length === 0) continue
+
+    // The Rest Card is the one support with two voices for the same signal.
+    // A mother with squares already marked is being shown evidence; a mother
+    // with an empty board is being invited. Same destination, and getting the
+    // greeting the wrong way round is worse than not showing it — "look what
+    // you've done" on a blank board is not affirming.
+    if (signal === 'doing well') {
+      const wanted = hasRestSquares ? REST_CARD_MARKED : REST_CARD_EMPTY
+      const match = forSignal.filter(s => s.name === wanted)
+      // Fall through to whatever `doing well` row exists if the expected name
+      // is not there — a renamed row should mean the other voice, not silence.
+      if (match.length > 0) forSignal = match
+    }
 
     forSignal.sort((a, b) =>
       (COST_ORDER[a.cost ?? ''] ?? UNKNOWN_COST) - (COST_ORDER[b.cost ?? ''] ?? UNKNOWN_COST) ||
@@ -181,6 +209,11 @@ export interface SupportReaders {
   loadPool: () => Promise<SupportItem[] | null>
   /** True when anything in the last 24h says today is not the day. */
   checkSafety: () => Promise<boolean>
+  /**
+   * True when she has marked at least one square on her current Rest Card.
+   * Only called on a `doing well` day, so it costs nothing the rest of the time.
+   */
+  hasRestSquares: () => Promise<boolean>
 }
 
 /**
@@ -224,8 +257,15 @@ export async function runSupportDecision(
   const pool = await readers.loadPool()
   if (pool === null) return null
 
+  // Only read her Rest Card when a good day could actually use it. On every
+  // other day this query never runs.
+  const hasRestSquares = signals.includes('doing well' as Signal)
+    ? await readers.hasRestSquares()
+    : false
+
   const candidate = chooseSupport({
     signals, mood, stage, pool, isSwap: false,
+    hasRestSquares,
     unsafe: false,                 // checked below, once there is a candidate
     shownToday: false,             // already handled
     cooling: history.cooling,

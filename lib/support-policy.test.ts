@@ -82,10 +82,66 @@ test('Good and Thriving taps carry "doing well"', () => {
   assert.deepEqual(taps('Feeling hopeful'), ['doing well'])
 })
 
-test('a Thriving mom is pointed at her own Rest Card', () => {
-  const r = chooseSupport({ ...base, signals: taps('I feel clear and focused'), mood: 'thriving' })
-  assert.equal(r?.name, 'Your Rest Card')
-  assert.equal(r?.signal, 'doing well')
+describe('the Rest Card has two voices', () => {
+  // Both rows carry `doing well`, so without the selector the alphabetical
+  // tie-break would hand every mother the invitation, marked board or not.
+  const BOTH = [
+    ...POOL,
+    item('r_bingo', 'Rest Card Bingo', ['doing well'], 'Resource', 'Free', ['all'], true),
+  ]
+
+  test('squares already marked → she is shown what she has done', () => {
+    const r = chooseSupport({
+      ...base, pool: BOTH, signals: taps('I feel clear and focused'),
+      mood: 'thriving', hasRestSquares: true,
+    })
+    assert.equal(r?.name, 'Your Rest Card')
+    assert.equal(r?.signal, 'doing well')
+  })
+
+  test('empty board → she is invited in', () => {
+    const r = chooseSupport({
+      ...base, pool: BOTH, signals: taps('Feeling hopeful'),
+      mood: 'good', hasRestSquares: false,
+    })
+    assert.equal(r?.name, 'Rest Card Bingo')
+  })
+
+  test('unknown defaults to the invitation, never to "look what you have done"', () => {
+    // hasRestSquares omitted — a dropped query must not praise a blank board.
+    const r = chooseSupport({
+      ...base, pool: BOTH, signals: taps('Feeling hopeful'), mood: 'good',
+    })
+    assert.equal(r?.name, 'Rest Card Bingo')
+  })
+
+  test('a renamed row means the other voice, not silence', () => {
+    const onlyMarked = BOTH.filter(s => s.name !== 'Rest Card Bingo')
+    const r = chooseSupport({
+      ...base, pool: onlyMarked, signals: taps('Feeling hopeful'),
+      mood: 'good', hasRestSquares: false,
+    })
+    assert.equal(r?.name, 'Your Rest Card')
+  })
+
+  test('her Rest Card is only read on a good day', async () => {
+    const { readers, calls } = spyReaders()
+    await runSupportDecision(
+      { signals: taps('I feel alone in this'), mood: 'okay', isSwap: false },
+      readers
+    )
+    assert.equal(calls.restSquares, 0, 'read her Rest Card on a day it could not matter')
+  })
+
+  test('and it is read on a good day', async () => {
+    const { readers, calls } = spyReaders({ restSquares: true })
+    const r = await runSupportDecision(
+      { signals: taps('Feeling hopeful'), mood: 'good', isSwap: false },
+      readers
+    )
+    assert.equal(calls.restSquares, 1)
+    assert.equal(r?.name, 'Your Rest Card')
+  })
 })
 
 test('"doing well" with no library row returns null, not a broken card', () => {
@@ -390,8 +446,9 @@ function spyReaders(over: Partial<{
   history: Awaited<ReturnType<SupportReaders['loadHistory']>>
   pool: SupportItem[] | null
   unsafe: boolean
+  restSquares: boolean
 }> = {}) {
-  const calls = { history: 0, pool: 0, safety: 0 }
+  const calls = { history: 0, pool: 0, safety: 0, restSquares: 0 }
   const readers: SupportReaders = {
     loadHistory: async () => {
       calls.history++
@@ -401,6 +458,7 @@ function spyReaders(over: Partial<{
     },
     loadPool: async () => { calls.pool++; return over.pool !== undefined ? over.pool : POOL },
     checkSafety: async () => { calls.safety++; return over.unsafe ?? false },
+    hasRestSquares: async () => { calls.restSquares++; return over.restSquares ?? false },
   }
   return { readers, calls }
 }
@@ -412,7 +470,7 @@ test('no tap maps to a signal: nothing is read at all', async () => {
     readers
   )
   assert.equal(r, null)
-  assert.deepEqual(calls, { history: 0, pool: 0, safety: 0 }, 'no reads may happen')
+  assert.deepEqual(calls, { history: 0, pool: 0, safety: 0, restSquares: 0 }, 'no reads may happen')
 })
 
 test('a swap reads nothing either', async () => {
@@ -422,7 +480,7 @@ test('a swap reads nothing either', async () => {
     readers
   )
   assert.equal(r, null)
-  assert.deepEqual(calls, { history: 0, pool: 0, safety: 0 })
+  assert.deepEqual(calls, { history: 0, pool: 0, safety: 0, restSquares: 0 })
 })
 
 test('shown today stops after the history read: no pool, no safety', async () => {
@@ -469,7 +527,9 @@ test('a returned support has always been through safety', async () => {
   )
   assert.ok(r, 'expected a support')
   assert.equal(calls.safety, 1)
-  assert.deepEqual(calls, { history: 1, pool: 1, safety: 1 }, 'exactly one of each, no more')
+  // restSquares stays 0: this is an isolation day, not a `doing well` one.
+  assert.deepEqual(calls, { history: 1, pool: 1, safety: 1, restSquares: 0 },
+    'exactly one of each, no more')
 })
 
 test('supportTest does not skip safety in the ordering either', async () => {

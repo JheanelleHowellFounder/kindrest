@@ -106,6 +106,7 @@ export async function decideSupport(
         }
       },
       checkSafety: () => recentlyUnsafe(userId, zone),
+      hasRestSquares: () => hasRestSquares(userId),
     }
   )
   if (!chosen) return null
@@ -124,6 +125,44 @@ export async function decideSupport(
  * request carries no free text. assessSafety runs here on the server; its four
  * other call sites all run in the browser on text she has just typed.
  */
+/**
+ * Has she marked anything on her current Rest Card?
+ *
+ * Decides which of the two Rest Card rows she sees — the one that shows her
+ * what she has already done, or the one that invites her in. Only called on a
+ * `doing well` day.
+ *
+ * Fails to `false`, which is the invitation. A missing table or a dropped
+ * query should never produce "look what you've done" over a blank board.
+ */
+async function hasRestSquares(userId: string): Promise<boolean> {
+  if (!supabaseAdmin) return false
+  try {
+    const { data: card, error: cardErr } = await supabaseAdmin
+      .from('rest_cards')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('status', 'active')
+      .order('cycle_start', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (cardErr || !card) return false
+
+    const { count, error } = await supabaseAdmin
+      .from('rest_card_squares')
+      .select('id', { count: 'exact', head: true })
+      .eq('card_id', card.id)
+      .eq('status', 'done')
+    if (error) return false
+    return (count ?? 0) > 0
+  } catch (err) {
+    if (!isMissingTable(err as Parameters<typeof isMissingTable>[0])) {
+      console.error('[support] rest card check failed:', err instanceof Error ? err.message : err)
+    }
+    return false
+  }
+}
+
 async function recentlyUnsafe(userId: string, zone: Zone): Promise<boolean> {
   if (!supabaseAdmin) return true          // cannot check, so do not offer
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
