@@ -133,3 +133,89 @@ through. Rocket Money does this well. Not ours.
 
 **Artifacts list in Herstory.** Lowers no barrier. Half a day and worth
 neither the time nor the surface area while the care kit still cannot hear her.
+
+---
+
+## Decisions — 3 December 2026
+
+Taken after the stability analysis. The analysis itself is the argument for
+doing signals → care kit scoring next: three of the four gaps want a free,
+hard-day-safe thing that is not a product, which is the care kit's job.
+
+**Hard day = Overwhelmed or Struggling** (`HARD_DAY_MOODS`, `lib/support-policy.ts`).
+Only rows ticked `Hard day OK` can appear on those days. That filter, not signal
+coverage, is where the gaps are:
+
+| Signal | Taps | Hard-day taps | Live on a hard day |
+|---|---|---|---|
+| overstimulated | 3 | 3 | **0 — the signal can never fire** |
+| identity | 4 | 3 | **0** |
+| body tension | 6 | 3 | **0** |
+| isolation | 5 | 4 | 1, and it is stage-gated (PSI) |
+
+### 1. The village card stays as written
+
+> **Ask your village** / Ask {name}. This is what your village is for.
+
+Signed off 3 December. Fires on `sleep`, hard-day OK, `{name}` rotates from her
+support circle. No change.
+
+### 2. "We hear you, mama" — an acknowledgement where we have nothing
+
+**The problem.** A mother taps *"I feel alone in this"* on an Overwhelmed day and
+the engine returns null. She said the hardest thing and the app said nothing
+back. Silence is the safe default against a bad suggestion, but it is not
+neutral.
+
+**The idea.** Where a signal has no hard-day answer, show an acknowledgement
+instead of nothing: we hear her, this is something we are building. No link, no
+action, no product.
+
+**Effort: small.** The decision layer already knows it found nothing — it returns
+null at a single point. This is a different return value, not new plumbing.
+
+**Two open decisions, both the founder's:**
+- **The words.** Must be hers. An acknowledgement that sounds generated is worse
+  than silence. See [[feedback-founder-writes-copy]].
+- **The scope.** Only `isolation`, or every signal with no hard-day answer? Every
+  signal risks a mother seeing the same non-answer repeatedly, which teaches her
+  the card means nothing — the same argument that produced the soft no.
+
+**Open risk worth naming:** this is the first card that offers her nothing. If it
+reads as a brush-off it is worse than the silence it replaces.
+
+### 3. Overstimulated → the care kit, not the library
+
+**No product belongs here.** All three taps are Struggling, so every one is a
+hard day, and on a hard day a purchase is a task. The honest answer is something
+free she can do in ninety seconds with what is already in the house — which is
+what the care kit already holds.
+
+**The simple version is the scoring change, scoped to one signal:**
+
+1. `overstimulated` boosts care kit recs that are sensory or physical regulation
+   at capacity level 1 — the short, no-equipment, no-decision ones
+2. The support card returns null for `overstimulated` and stops pretending to
+   have an answer
+3. Loop Engage 2 and Sensational Moms stay live for Okay days only, which is
+   already how the hard-day filter treats them
+
+Nothing new is built. One signal routed into scoring that already exists. It is
+the first slice of step 2 below and the cheapest way to prove the approach.
+
+### 4. Body tension → free yoga and release videos
+
+Agreed: add free YouTube yoga / tension-release rows, ticked **hard-day OK**,
+so the signal's six taps have a free answer on a bad day. SunnyBay stays for
+Okay days.
+
+**Needs from the founder:** the links she actually wants (short, postpartum-safe,
+no sign-up), and the `Why it helps` line for each. Candidates should be
+clinician-checkable — anything postpartum-specific goes in the review.
+
+### Ordering from here
+
+1. **Signals → care kit scoring** — next build, starting with `overstimulated`
+2. Signal-specific journal prompts (parked above, half a day)
+3. The acknowledgement card, once the words exist
+4. Body tension video rows, once the links exist
