@@ -91,3 +91,45 @@ which squares she ticked, what she wrote — and she filled none of it in as
 homework. It accumulated from use.
 
 > Kindrest remembers, so she does not have to hold it all.
+
+---
+
+## Parked, with a recommendation — 3 December 2026
+
+### Signal-specific journal prompts
+
+**The gap.** The support card hears her, decides she should write, and then
+sends her to a journal that picks a starter at random. The listening stops at
+the door. A mother who tapped *"I feel behind on everything"* gets a blank box
+and an unrelated prompt.
+
+**The simplest path. Half a day. No schema change, no new UI, no Airtable work.**
+
+1. Add an optional `signal` to the prompts in `lib/journal-prompts.ts` — about
+   6 of the 17 clearly answer `mental load`, `identity` or `isolation`
+2. The support decision appends it to the link: `/journal?prompt=p4`. It already
+   knows the signal, so it already knows which prompt
+3. `JournalScreen` reads the param and seeds the chosen starter instead of
+   shuffling. The "chosen prompt as heading" render path already exists — it was
+   built for Use this / Another
+
+**Why it passes the MPE test.** Lowers a Mental barrier (a specific prompt is
+less work than a blank page). Takes something off her plate (she does not have
+to decide what to write about — the exact decision fatigue the check-in just
+told us about). Sees her (*"you said you feel behind on everything, start
+here"* is the app answering what she actually said).
+
+**The one open decision.** Whether the prompt is the heading on the journal page
+only, or whether the support card previews it. The preview is better — she sees
+what she would be writing about before committing — but the card's copy then
+varies by prompt, which is more founder-written words.
+
+### Not parked — dead
+
+**Subscription holder with renewal reminders.** Fails test 2 outright: it is
+something she has to fill in, maintain and remember. Kindrest also cannot detect
+whether she subscribed, and there is no push or email channel to remind her
+through. Rocket Money does this well. Not ours.
+
+**Artifacts list in Herstory.** Lowers no barrier. Half a day and worth
+neither the time nor the surface area while the care kit still cannot hear her.
