@@ -1,0 +1,120 @@
+# Test guide v2 — signals, the care kit, and the support card
+
+Replaces `test-guide-2026-12-03.md`. That version was wrong in three ways and
+your run on 3 December failed on my errors, not the app's. What changed is
+listed at the bottom so you can see what I got wrong.
+
+Build: `https://kindrest-git-support-reset-jheanellehowellfounders-projects.vercel.app`
+
+---
+
+## Before you start
+
+1. **Sign in**, then **hard refresh** (`Cmd+Shift+R`).
+2. Open **`/check-in?supportTest=1`** once. You will see a **TEST MODE** strip
+   across the top of every screen of the flow — not just on the support card.
+   If that strip is not there, the flag is not on and nothing below will work.
+   The flag now survives in-app navigation, so you only need the URL once per
+   browser tab. `?supportTest=0` turns it off, as does closing the tab.
+3. **Pick "10 minutes" for time available on every row.** This is new and it
+   matters: at 2 minutes the app only offers Level 1 recommendations, which
+   filters out about half of what the rows below are testing.
+4. Tap **only** the indicator listed, so one signal is being tested at a time.
+5. Hard days (Struggling, Overwhelmed) give **2** care kit cards. Okay, Good
+   and Thriving give **3**.
+
+## Read this before you judge a care kit answer
+
+The engine deliberately **down-ranks anything it showed you recently.** Running
+twenty check-ins back to back is the exact condition that triggers it, so the
+same tap will give you a *different* card the second and third time. That is
+the novelty rule working, not a failure.
+
+So the care kit column below names **the kind of card** that should come back,
+not a specific title. If the kind is right, the row passes. If you want to see
+the specific card, do that row first thing on a fresh day.
+
+---
+
+## The table
+
+| # | Mood | Tap only this | Expect: care kit includes | Expect: support card | Pass? | What you actually saw |
+|---|---|---|---|---|---|---|
+| 1 | Struggling | I'm touched out | a **Sensory** or **Environment Reset** card — lowering noise, light, or input | **No card** — the kit answers this on purpose | | |
+| 2 | Overwhelmed | I feel disconnected from myself | an **Identity** or **Reflection** card | **Your Journal: who you are** — *unless* the kit already gave you a Reflection card, in which case no support card, on purpose (see note) | | |
+| 3 | Overwhelmed | I'm completely on autopilot | an **Identity** or **Reflection** card | same as row 2 | | |
+| 4 | Struggling | I feel behind on everything | a **Mental** or **Practical Support** card | **Your Journal** — "Get it out of your head and onto paper." Opens a blank box, no question, on purpose | | |
+| 5 | Overwhelmed | I feel alone in this | a **Relational** or **Connection** card | **PSI Online Support Groups** — or no card if your profile stage is past toddler, which is the stage gate, not a bug | | |
+| 6 | Overwhelmed | I haven't slept enough | a **Rest** card | **Ask your village** — must name a real person from your circle | | |
+| 7 | Struggling | I'm tight and sore all over | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
+| 8 | Struggling | Headache or physical discomfort | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
+| 9 | Overwhelmed | I can feel the stress in my body | a **Physical** or **Rest** card | **SunnyBay neck and shoulder wrap** | | |
+| 10 | Overwhelmed | I haven't eaten much today | anything — `meals` is not routed, by decision | **Give InKind** or **Meal Train** | | |
+| 11 | Okay | Lots to think about | a **Mental** card | **Maple** — free, so it sorts before Your Journal. A shared list on an okay day; tell me if you disagree | | |
+| 12 | Okay | I'm a bit on autopilot | an **Identity** or **Reflection** card | **The Motherkind Podcast** | | |
+| 13 | Okay | My shoulders are tight | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
+| 14 | Good | Feeling hopeful | a **Joy** card | **Rest Card Bingo** if your board is empty, **Your Rest Card** if you have squares marked | | |
+| 15 | Thriving | I feel clear and focused | a **Joy** or savour card | same as row 14 | | |
+
+**Note on rows 2 and 3.** You caught this on your last run: the kit asked you to
+write *and* the support card asked you to write, with two different questions.
+The kit now wins and the support card stands down. So on rows 2 and 3, **either**
+a Reflection card in the kit **or** the journal support card is correct — never
+both. If you see both, that's a failure.
+
+### The journal hand-off — click through on this one
+
+| # | Step | Expect | Pass? | What you actually saw |
+|---|---|---|---|---|
+| 16 | On a row that gave you the **Your Journal: who you are** card, tap **Take a look** | The journal opens with a question already at the top, not a blank box | | |
+| 17 | Write a line and save | Saves normally, question still shown above it | | |
+| 18 | Open `/journal` directly, no link | Blank box with a suggested starter you can take or skip — the old behaviour | | |
+| 19 | Open `/journal?prompt=jp-nope` | Blank box. A bad id is ignored rather than breaking the page | | |
+
+### The rules that protect her
+
+| # | Test | Expect | Pass? | What you actually saw |
+|---|---|---|---|---|
+| 20 | Journal an entry containing *"I feel numb"*, then redo row 2 | **No support card at all.** Safety overrides everything for 24 hours, including test mode | | |
+| 21 | Row 14, then drop to `/check-in?supportTest=0` and do row 14 again | The second time shows no card — once a day | | |
+| 22 | Row 14 on two different days | The Rest Card nudge appears **both** days. This is the cooldown exemption working | | |
+| 23 | With `?supportTest=0`, tap **Not for me** on any card, then redo that check-in | That support never comes back — a dismissal is permanent. In TEST MODE it is now ignored *and not recorded*, so testing can't retire your real library rows | | |
+
+---
+
+## What I got wrong in v1, and what I fixed
+
+**1. The test flag silently lapsed partway through your run.** It was read once
+when the page loaded and never again, so every time you navigated back into the
+check-in through the app, it was gone. Your data shows it plainly: **16
+check-ins yesterday and only 2 support cards shown.** Everything from roughly
+row 5 onward was blocked by the ordinary once-a-day rule. Fixed — the flag now
+holds for the browser tab.
+
+**2. You had no way to see whether the flag was on.** The TEST MODE badge only
+rendered *inside the support card*, so when no card appeared, the one indicator
+that would have explained why was missing too. Fixed — it is now a strip across
+the top of the flow.
+
+**3. The care kit expectations were unachievable back to back.** I named
+specific cards without accounting for the novelty rule, which down-ranks
+anything you just saw. Your "Drink a full glass of water" on rows 6, 9 and 10
+is that rule working. The table now names the kind of card.
+
+**4. I never told you which time-available to pick**, and at 2 minutes the level
+filter removes much of what the rows were testing.
+
+Two things I also fixed that you found:
+
+- **The double journal prompt** on row 2 — the kit and the support card both
+  asking you to write. The kit now wins.
+- **Test-mode dismissals were being written to your real account.** Tapping
+  "Not for me" while testing permanently retired that library row for you.
+  Now test mode shows the dismissal and records nothing.
+
+## Still open, and yours to decide
+
+**Rec #74, "Voice memo."** You're right that it's a mismatch — the kit tells her
+to leave herself a voice memo and the journal only takes typed text. Two ways
+out: reword the rec in Airtable, or build audio capture. The wording is yours to
+write; I'm not putting words in her mouth. Flag me when you've picked.

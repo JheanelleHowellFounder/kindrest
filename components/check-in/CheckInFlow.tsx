@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { X, ChevronRight, ChevronLeft, Bookmark, CheckCircle2, ChevronDown } from 'lucide-react'
 import { MOODS, MENTAL_INDICATORS, PHYSICAL_INDICATORS, EMOTIONAL_INDICATORS } from '@/lib/mock-data'
@@ -83,10 +83,26 @@ export function CheckInFlow() {
    *
    * Read from the URL rather than always-on for admins, so testing is a choice
    * and the real behaviour is still what an admin sees by default.
+   *
+   * Held in sessionStorage once seen, because a run of twenty check-ins goes
+   * back through the app between each one and the parameter does not survive
+   * in-app navigation. Without this the flag silently lapsed partway through a
+   * test run, the once-a-day rule took over, and every remaining row looked
+   * like a bug. `?supportTest=0` clears it; so does closing the tab.
    */
-  const supportTest =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('supportTest') === '1'
+  const supportTest = useMemo(() => {
+    if (typeof window === 'undefined') return false
+    const param = new URLSearchParams(window.location.search).get('supportTest')
+    if (param === '1') {
+      try { sessionStorage.setItem('kr_support_test', '1') } catch {}
+      return true
+    }
+    if (param === '0') {
+      try { sessionStorage.removeItem('kr_support_test') } catch {}
+      return false
+    }
+    try { return sessionStorage.getItem('kr_support_test') === '1' } catch { return false }
+  }, [])
   const { user, loading: authLoading } = useAuth()
   const userId = user?.id
 
@@ -402,10 +418,17 @@ export function CheckInFlow() {
     else window.open(card.link, '_blank', 'noopener,noreferrer')
   }
 
-  /** "Not for me". No confirmation, no follow-up question. */
+  /**
+   * "Not for me". No confirmation, no follow-up question.
+   *
+   * In test mode the card goes away but nothing is written. A dismissal is
+   * permanent by design, so a tester working through a table would otherwise
+   * retire real library rows from her own account one tap at a time — and
+   * never see them again outside test mode.
+   */
   function dismissSupport(card: SupportCard) {
     setSupportDismissed(true)
-    recordSupport('dismissed', card)
+    if (!supportTest) recordSupport('dismissed', card)
   }
 
   function toggleIndicator(list: string[], setList: (v: string[]) => void, value: string) {
@@ -453,6 +476,20 @@ export function CheckInFlow() {
 
   return (
     <div className="flex flex-col min-h-screen">
+      {/* The badge used to live inside the support card, which made it useless
+          for the one question it has to answer: is the flag still on when no
+          card appeared? Here it is visible on every screen of the flow. */}
+      {supportTest && (
+        <div className="bg-mustard/10 border-b border-mustard/25 px-5 py-1.5 flex items-center justify-center gap-2">
+          <span className="font-display font-semibold text-[9.5px] uppercase tracking-[0.12em] text-mustard">
+            test mode
+          </span>
+          <span className="font-sans text-[10.5px] text-chocolate/45">
+            once-a-day and cooldowns off
+          </span>
+        </div>
+      )}
+
       {/* Progress bar */}
       {step !== 'carekit' && step !== 'journal' && (
         <div className="px-5 pt-12 pb-4">

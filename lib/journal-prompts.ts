@@ -128,7 +128,7 @@ export interface JournalLinkCard {
 }
 
 /** Internal Kindrest links, matched on path so the host can change. */
-function isJournalLink(link: string | null | undefined): boolean {
+export function isJournalLink(link: string | null | undefined): boolean {
   if (!link) return false
   try {
     return new URL(link, 'https://kindrest.co').pathname.replace(/\/+$/, '') === '/journal'

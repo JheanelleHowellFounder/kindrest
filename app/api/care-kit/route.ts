@@ -40,6 +40,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { requireUser } from '@/lib/auth-server'
 import { recordCheckin } from '@/lib/checkins'
 import { decideSupport } from '@/lib/support-decision'
+import { isJournalLink } from '@/lib/journal-prompts'
 import { getUserZone } from '@/lib/user-timezone'
 import { ADMIN_EMAILS } from '@/lib/admin'
 import { signalsFromLabels } from '@/lib/mock-data'
@@ -247,6 +248,19 @@ export async function POST(req: NextRequest) {
       } catch (err) {
         console.error('[care-kit] support decision failed:', err instanceof Error ? err.message : err)
       }
+    }
+
+    // Two asks to write, on one screen, is one ask too many.
+    //
+    // The care kit already sat her down with a Reflection card — "write one
+    // compassionate sentence to yourself" — and then the support card below it
+    // offered the journal a second time, with a different question. She has one
+    // moment, not two. The kit is the thing she came for, so it wins and the
+    // support card stands down; the journal will be offered on a day the kit
+    // has not already asked.
+    if (support && isJournalLink(support.link)
+        && recommendations.some(r => r.category === 'Reflection')) {
+      support = null
     }
 
     return NextResponse.json({
