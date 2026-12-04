@@ -25,14 +25,12 @@ be anything.
 
 ## Two known issues — read first
 
-**1. `mental load` points at Give InKind, not the journal.**
-Expected: *"I feel behind on everything"* → the journal. Actual: **Give InKind**.
-Give InKind is tagged with four signals including `mental load`, it is free, and
-it sorts before "Your Journal" alphabetically, so it wins the tie. That is the
-same mismatch you called out before — an errand-and-meals service answering a
-full head. **One-line fix: remove `mental load` and `sleep` from Give InKind's
-Signals, leaving meals and household/partner.** Say the word and I will. Test
-row 4 expecting Give InKind for now, so the table stays honest.
+**1. ~~`mental load` points at Give InKind~~ — fixed 3 December.**
+Give InKind carried four signals including `mental load`; being free, it sorted
+first alphabetically and beat Your Journal on *"I feel behind on everything"* —
+an errands service answering a full head, the mismatch flagged in November. Its
+signals are now `meals` and `household/partner` only. Verified: mental load on
+a hard day now reaches **Your Journal**.
 
 **2. `isolation` on a hard day depends on your profile's stage.**
 PSI is the only hard-day isolation row and it is limited to
@@ -50,13 +48,14 @@ Copy this and fill in the last two columns.
 | 1 | Struggling | I'm touched out | **Lower the noise** | **No card** — the kit answers this on purpose | | |
 | 2 | Overwhelmed | I feel disconnected from myself | **Name one thing that is still yours** | **Your Journal: who you are** — "One question about you, not about the baby." | | |
 | 3 | Overwhelmed | I'm completely on autopilot | **Name one thing that is still yours** | **Your Journal: who you are** | | |
-| 4 | Struggling | I feel behind on everything | a Mental card — Voice memo, Close every tab, or Get one thing out of your head | **Give InKind** — see known issue 1 | | |
-| 5 | Overwhelmed | I feel alone in this | **Read a message from someone who loves you** | **PSI Online Support Groups**, or no card — see known issue 2 | | |
+| 4 | Struggling | I feel behind on everything | a Mental card — Voice memo, Close every tab, or Get one thing out of your head | **Your Journal** — "Get it out of your head and onto paper." Opens a **blank box**, no question, on purpose | | |
+| 5 | Overwhelmed | I feel alone in this | **Read a message from someone who loves you** | **PSI Online Support Groups** — or no card if your stage is past toddler, see known issue 2 | | |
 | 6 | Overwhelmed | I haven't slept enough | **Close your eyes for 90 seconds** | **Ask your village** — must name a real person from your circle | | |
 | 7 | Struggling | I'm tight and sore all over | **Stretch your shoulders** | **SunnyBay neck and shoulder wrap** | | |
 | 8 | Struggling | Headache or physical discomfort | **Stretch your shoulders** | **SunnyBay neck and shoulder wrap** | | |
 | 9 | Overwhelmed | I can feel the stress in my body | **Close your eyes for 90 seconds** or **Feel the ground hold you** | **SunnyBay neck and shoulder wrap** | | |
 | 10 | Overwhelmed | I haven't eaten much today | anything — `meals` is not routed, by decision | **Give InKind** or **Meal Train** | | |
+| 10b | Okay | Lots to think about | a Mental card | **Maple** — free, and it sorts before Your Journal. A shared list is a fair answer on an okay day; tell me if you disagree | | |
 | 11 | Okay | I'm a bit on autopilot | an Identity or Reflection card | **The Motherkind Podcast** | | |
 | 12 | Okay | My shoulders are tight | a Physical or Movement card | **SunnyBay neck and shoulder wrap** | | |
 | 13 | Good | Feeling hopeful | a Joy or small-want card | **Rest Card Bingo** if your board is empty, **Your Rest Card** if you have squares marked | | |
