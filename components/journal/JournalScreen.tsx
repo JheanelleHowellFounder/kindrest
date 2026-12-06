@@ -20,7 +20,7 @@ import { authedFetch } from '@/lib/api-client'
 import { assessSafety, type SafetyLevel } from '@/lib/safety'
 import { CrisisCard } from '@/components/shared/CrisisCard'
 import { GentleCard } from '@/components/shared/GentleCard'
-import { shuffledPrompts, promptById, type JournalPrompt } from '@/lib/journal-prompts'
+import { shuffledPrompts, promptById, askFromQuery, type JournalPrompt } from '@/lib/journal-prompts'
 
 const JOURNAL_AFFIRMATIONS = [
   "Getting it out of your head is one of the most powerful things you can do for yourself.",
@@ -90,9 +90,15 @@ export function JournalScreen() {
    * box, which is the current behaviour.
    */
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('prompt')
-    const prompt = promptById(id)
-    if (prompt) setChosenPrompt(prompt.text)
+    const search = window.location.search
+    const prompt = promptById(new URLSearchParams(search).get('prompt'))
+    if (prompt) { setChosenPrompt(prompt.text); return }
+
+    // `?ask=` carries the question her care kit already asked, so the kit and
+    // this page say the same thing instead of asking her two different ones.
+    // Bounded and stripped in askFromQuery; React escapes it on render.
+    const ask = askFromQuery(search)
+    if (ask) setChosenPrompt(ask)
   }, [])
 
   useEffect(() => {

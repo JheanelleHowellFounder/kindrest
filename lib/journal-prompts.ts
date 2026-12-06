@@ -159,3 +159,129 @@ export function withJournalPrompt<T extends JournalLinkCard>(
   const sep = (card.link ?? '').includes('?') ? '&' : '?'
   return { ...card, link: `${card.link}${sep}prompt=${encodeURIComponent(prompt.id)}` }
 }
+
+
+/** The most a carried question may be, so a crafted link cannot bloat the page. */
+export const MAX_ASK_LENGTH = 160
+
+/** Just enough of a recommendation to decide whether it asked her to write. */
+export interface WritingRec {
+  title?: string | null
+  description?: string | null
+  category?: string | null
+}
+
+/**
+ * Words that mean "put this into words on a page".
+ *
+ * Deliberately not `category === 'Reflection'`, which is what the first attempt
+ * at this used and why it misfired: Reflection holds "Record a voice memo on
+ * your phone" (nothing to do with writing) and misses "Get one thing out of
+ * your head and onto paper" (filed under Micro Practice). Category describes
+ * the kind of restoration, not the medium.
+ */
+const TITLE_WRITING = [
+  'write', 'writing', 'wrote', 'onto paper', 'on paper', 'journal', 'jot',
+]
+
+/** In a title, these mean she is being asked to speak rather than write. */
+const TITLE_SPEAKING = [
+  'voice memo', 'voice note', 'record', 'out loud', 'aloud', 'say it',
+]
+
+/**
+ * In a description, only an explicit instruction counts.
+ *
+ * "Draw, cook, paint, write, design" offers writing as one creative option
+ * among five and is not an ask to write; "Write it down" is. A bare "write"
+ * in the body is therefore not enough — the phrase has to be imperative.
+ */
+const BODY_WRITING = [
+  'write it down', 'write them down', 'write down', 'writing it down',
+  'onto paper', 'on paper', 'jot', 'make a list',
+]
+
+/** A spoken alternative in the body marks the card as a menu, not an ask. */
+const BODY_SPEAKING = [
+  'say it out loud', 'say it to yourself', 'out loud', 'aloud', 'voice memo',
+]
+
+/**
+ * Did this care kit card already ask her to put something into words on a page?
+ *
+ * Used to decide whether the journal support card below the kit would be a
+ * second, different question. When it would, the card carries the kit's
+ * question instead of asking its own — one ask, in one place, honoured by the
+ * page it opens.
+ *
+ * Heuristic by necessity: the only signal available is the founder's own copy,
+ * and Airtable has no field for this. The library is small and the predicate is
+ * tested against every live recommendation, so a reword that changes the answer
+ * shows up as a failing test rather than as a silent wrong card.
+ */
+export function asksHerToWrite(rec: WritingRec | null | undefined): boolean {
+  if (!rec) return false
+  const title = (rec.title ?? '').toLowerCase()
+
+  // The title is the ask; the body only elaborates on it. So a title that
+  // names the medium settles it either way — "Record a voice memo on your
+  // phone" is not writing even though its body says "start with", and "Get one
+  // thing out of your head and onto paper" is writing even though its body
+  // offers saying it out loud as an alternative.
+  if (TITLE_SPEAKING.some(w => title.includes(w))) return false
+  if (TITLE_WRITING.some(w => title.includes(w))) return true
+
+  // Title silent on the medium: fall back to the body, but only for an
+  // instruction, not a menu. "Say it out loud, write it down, or just sit with
+  // it" offers writing as one of three equal options and is not an ask to
+  // write; "Write it down. Three things" is. A speaking alternative in the body
+  // is what tells the two apart — and it cannot overrule a title that already
+  // named paper, which is why this runs after the title checks.
+  const body = (rec.description ?? '').toLowerCase()
+  if (!BODY_WRITING.some(w => body.includes(w))) return false
+  return !BODY_SPEAKING.some(w => body.includes(w))
+}
+
+/**
+ * Point a journal card at the question the care kit already asked.
+ *
+ * Replaces an earlier rule that dropped the support card whenever the kit held
+ * a Reflection recommendation. That removed the double prompt by removing the
+ * hand-off: on every path that could produce a journal card the kit had already
+ * been steered toward Reflection by the same signal, so the card never
+ * appeared and the journal prompt feature was unreachable.
+ *
+ * Carrying the question keeps both: she is asked once, and the page she lands
+ * on asks the same thing.
+ *
+ * The kit's question REPLACES a signal's own rotating prompt, which is the
+ * whole point and was worth getting wrong once to find: withJournalPrompt runs
+ * first and stamps `?prompt=` for `identity`, so an earlier version of this
+ * function that refused to overwrite it left the kit saying one thing and the
+ * journal asking another — the exact double prompt this is meant to end. A
+ * question already carried here is left alone, since that is this rule's own
+ * work and not a competing one.
+ */
+export function withKitQuestion<T extends JournalLinkCard>(card: T, question: string | null): T {
+  if (!isJournalLink(card.link)) return card
+  if (/[?&]ask=/.test(card.link ?? '')) return card
+
+  const clean = (question ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_ASK_LENGTH)
+  if (!clean) return card
+
+  const url = new URL(card.link as string, 'https://kindrest.co')
+  url.searchParams.delete('prompt')
+  url.searchParams.set('ask', clean)
+  const rebuilt = `${url.pathname}${url.search}`
+  const absolute = /^https?:\/\//.test(card.link as string)
+  return { ...card, link: absolute ? `${url.origin}${rebuilt}` : rebuilt }
+}
+
+/** Read a carried question back off a link or a query string, bounded. */
+export function askFromQuery(search: string | null | undefined): string | null {
+  if (!search) return null
+  const raw = new URLSearchParams(search).get('ask')
+  if (!raw) return null
+  const clean = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()
+  return clean ? clean.slice(0, MAX_ASK_LENGTH) : null
+}

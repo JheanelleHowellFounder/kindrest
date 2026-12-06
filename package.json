@@ -12,7 +12,8 @@
     "test:support": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/support-policy.test.ts",
     "tapmap": "node scripts/tap-map.mjs",
     "test:recs": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/recommendation-engine.test.ts",
-    "test:journal": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/journal-prompts.test.ts"
+    "test:journal": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/journal-prompts.test.ts",
+    "audit:writing": "npx --yes tsx@latest --tsconfig tsconfig.json scripts/writing-audit.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",

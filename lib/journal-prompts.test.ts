@@ -12,6 +12,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   JOURNAL_PROMPTS, promptById, promptForSignal, shuffledPrompts, withJournalPrompt,
+  asksHerToWrite, withKitQuestion, askFromQuery, MAX_ASK_LENGTH,
 } from './journal-prompts'
 
 /** The shape a real support card has, so the passthrough can be checked. */
@@ -152,5 +153,174 @@ describe('the blank box still works', () => {
     const out = shuffledPrompts()
     assert.equal(out.length, JOURNAL_PROMPTS.length)
     assert.equal(new Set(out.map(p => p.id)).size, JOURNAL_PROMPTS.length)
+  })
+})
+
+describe('did the care kit already ask her to write?', () => {
+  // Real copy from the live library. These are the cards that decided the
+  // shape of the rule, so they are the ones worth pinning: each was judged by
+  // hand first and the predicate was changed until it agreed.
+  const rec = (title: string, description = '', category = 'Reflection') =>
+    ({ title, description, category })
+
+  test('a title that says write, does', () => {
+    for (const t of [
+      'Write one compassionate sentence to yourself',
+      'Write: Right now I wish someone knew…',
+      'Write a letter to yourself from six months ago',
+      'Write down your values and look at how your week reflected them',
+      'Write your three non-negotiables for tomorrow',
+    ]) assert.equal(asksHerToWrite(rec(t)), true, t)
+  })
+
+  test('a title that says paper, does — even when the body offers speaking', () => {
+    // #43. Its whole point is getting it out of her head; the medium is
+    // explicitly "does not matter". An earlier version of this rule excluded it
+    // on "say it out loud" and so missed the one card that says the same thing
+    // as the journal card itself.
+    assert.equal(asksHerToWrite(rec(
+      'Get one thing out of your head and onto paper',
+      'Not to solve it, just to stop carrying it. Write it down, type it in your notes app, or say it out loud to yourself. The medium does not matter.',
+      'Micro Practice',
+    )), true)
+  })
+
+  test('a voice memo is not writing', () => {
+    // #74. This is the card that broke row 4: category Reflection, nothing to
+    // do with writing, and the first version of the rule keyed on category.
+    assert.equal(asksHerToWrite(rec(
+      'Record a voice memo on your phone',
+      'Open the voice memo app on your phone and press record. Start with right now I feel... It stays on your phone, not in Kindrest.',
+    )), false)
+  })
+
+  test('writing offered as one creative option among many is not an ask', () => {
+    // #20. "write" appears, but so do draw, cook, paint and design.
+    assert.equal(asksHerToWrite(rec(
+      'Do something creative for 10 minutes',
+      'Draw, cook, paint, write, design - whatever feels right and free and fun.',
+      'Joy',
+    )), false)
+  })
+
+  test('a menu that includes writing is not an ask', () => {
+    // #52 and #11. Both offer speaking, writing and doing nothing as equals.
+    assert.equal(asksHerToWrite(rec(
+      'Check in: what emotion is actually here right now?',
+      'Say it out loud, write it down, or just sit with it for a moment.',
+    )), false)
+    assert.equal(asksHerToWrite(rec(
+      'Celebrate one small win',
+      'Gently acknowledge it whether you say it to yourself, write it down or get a small treat!',
+    )), false)
+  })
+
+  test('an instruction in the body counts when the title is silent', () => {
+    // #25 and #19 — the title names no medium, the body is imperative.
+    assert.equal(asksHerToWrite(rec(
+      'Name 3 things you’re grateful for', 'Write it down. Three things - real ones.',
+    )), true)
+    assert.equal(asksHerToWrite(rec(
+      'Plan one small future support',
+      'Set a timer for 5 minutes. Write down 1 thing that would be helpful for you.',
+      'Practical Support',
+    )), true)
+  })
+
+  test('category is never the deciding factor', () => {
+    // The bug this rule replaced: Reflection holds both #74 and #30.
+    assert.equal(asksHerToWrite(rec('Take a picture just for you', 'Point your camera at something.')), false)
+    assert.equal(asksHerToWrite(rec('Write it out', 'Anything.', 'Joy')), true)
+  })
+
+  test('nothing, or a card with no words, does not throw', () => {
+    assert.equal(asksHerToWrite(null), false)
+    assert.equal(asksHerToWrite(undefined), false)
+    assert.equal(asksHerToWrite({} as any), false)
+    assert.equal(asksHerToWrite(rec('', '')), false)
+  })
+})
+
+describe('carrying the kit’s question into the journal', () => {
+  const journal = (link = 'https://kindrest.co/journal') =>
+    ({ link, signal: 'identity' as string | null })
+
+  test('the question rides along on the link', () => {
+    const out = withKitQuestion(journal(), 'Write one compassionate sentence to yourself')
+    assert.equal(askFromQuery(new URL(out.link!).search),
+      'Write one compassionate sentence to yourself')
+  })
+
+  test('the kit’s question replaces a signal’s rotating prompt', () => {
+    // This assertion was the other way round for an hour, and a replay against
+    // the live library caught it: withJournalPrompt stamps ?prompt= for
+    // identity before this runs, so refusing to overwrite it left the kit
+    // saying one thing and the journal asking another.
+    const out = withKitQuestion(
+      journal('https://kindrest.co/journal?prompt=jp-proud'),
+      'Write one compassionate sentence to yourself',
+    )
+    assert.equal(new URL(out.link!).searchParams.get('prompt'), null)
+    assert.equal(askFromQuery(new URL(out.link!).search),
+      'Write one compassionate sentence to yourself')
+  })
+
+  test('a relative link stays relative', () => {
+    const out = withKitQuestion({ link: '/journal?prompt=jp-proud', signal: 'identity' }, 'Write it down')
+    assert.equal(out.link, '/journal?ask=Write+it+down')
+  })
+
+  test('an ask already on the link is not doubled', () => {
+    const out = withKitQuestion(journal('https://kindrest.co/journal?ask=First'), 'Second')
+    assert.equal(out.link, 'https://kindrest.co/journal?ask=First')
+  })
+
+  test('an outside link is never touched', () => {
+    const out = withKitQuestion({ link: 'https://example.test/podcast', signal: 'identity' }, 'Write something')
+    assert.equal(out.link, 'https://example.test/podcast')
+  })
+
+  test('an empty or whitespace question changes nothing', () => {
+    assert.equal(withKitQuestion(journal(), '').link, 'https://kindrest.co/journal')
+    assert.equal(withKitQuestion(journal(), '   ').link, 'https://kindrest.co/journal')
+    assert.equal(withKitQuestion(journal(), null).link, 'https://kindrest.co/journal')
+  })
+
+  test('an existing query string is preserved', () => {
+    const out = withKitQuestion(journal('https://kindrest.co/journal?from=card'), 'Write it down')
+    assert.match(out.link!, /\?from=card&ask=/)
+  })
+
+  test('a long question is cut rather than allowed to bloat the page', () => {
+    const out = withKitQuestion(journal(), 'x'.repeat(500))
+    assert.equal(askFromQuery(new URL(out.link!).search)!.length, MAX_ASK_LENGTH)
+  })
+
+  test('nothing else about the card changes', () => {
+    const input = journal()
+    const out = withKitQuestion(input, 'Write it down')
+    assert.equal(out.signal, input.signal)
+  })
+})
+
+describe('reading the carried question back', () => {
+  test('a plain question survives the round trip', () => {
+    const out = withKitQuestion({ link: 'https://kindrest.co/journal', signal: null }, 'Write: Right now I wish someone knew…')
+    assert.equal(askFromQuery(new URL(out.link!).search), 'Write: Right now I wish someone knew…')
+  })
+
+  test('control characters are stripped, not rendered', () => {
+    assert.equal(askFromQuery('?ask=' + encodeURIComponent('Write\u0000 it\u001f down')), 'Write it down')
+  })
+
+  test('a missing or empty ask is null', () => {
+    assert.equal(askFromQuery('?ask='), null)
+    assert.equal(askFromQuery('?other=1'), null)
+    assert.equal(askFromQuery(''), null)
+    assert.equal(askFromQuery(null), null)
+  })
+
+  test('an over-long ask in a crafted link is bounded', () => {
+    assert.equal(askFromQuery('?ask=' + 'y'.repeat(900))!.length, MAX_ASK_LENGTH)
   })
 })

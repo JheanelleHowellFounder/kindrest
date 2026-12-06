@@ -40,7 +40,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { requireUser } from '@/lib/auth-server'
 import { recordCheckin } from '@/lib/checkins'
 import { decideSupport } from '@/lib/support-decision'
-import { isJournalLink } from '@/lib/journal-prompts'
+import { isJournalLink, asksHerToWrite, withKitQuestion } from '@/lib/journal-prompts'
 import { getUserZone } from '@/lib/user-timezone'
 import { ADMIN_EMAILS } from '@/lib/admin'
 import { signalsFromLabels } from '@/lib/mock-data'
@@ -250,17 +250,20 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Two asks to write, on one screen, is one ask too many.
+    // Two asks to write, on one screen, is one ask too many — but the answer
+    // is one ask, not none.
     //
-    // The care kit already sat her down with a Reflection card — "write one
-    // compassionate sentence to yourself" — and then the support card below it
-    // offered the journal a second time, with a different question. She has one
-    // moment, not two. The kit is the thing she came for, so it wins and the
-    // support card stands down; the journal will be offered on a day the kit
-    // has not already asked.
-    if (support && isJournalLink(support.link)
-        && recommendations.some(r => r.category === 'Reflection')) {
-      support = null
+    // The first attempt at this dropped the support card whenever the kit held
+    // a Reflection card. That removed the double prompt by removing the
+    // hand-off: the same signal that produces a journal card also steers the
+    // kit toward Reflection, so the card stopped appearing on every path that
+    // could produce it and the journal prompt was unreachable.
+    //
+    // Now the card stays and carries the question the kit already asked, so the
+    // page she lands on asks the same thing rather than a second thing.
+    if (support && isJournalLink(support.link)) {
+      const alreadyAsked = recommendations.find(asksHerToWrite)
+      if (alreadyAsked) support = withKitQuestion(support, alreadyAsked.title)
     }
 
     return NextResponse.json({

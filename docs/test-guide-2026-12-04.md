@@ -41,9 +41,9 @@ the specific card, do that row first thing on a fresh day.
 | # | Mood | Tap only this | Expect: care kit includes | Expect: support card | Pass? | What you actually saw |
 |---|---|---|---|---|---|---|
 | 1 | Struggling | I'm touched out | a **Sensory** or **Environment Reset** card — lowering noise, light, or input | **No card** — the kit answers this on purpose | | |
-| 2 | Overwhelmed | I feel disconnected from myself | an **Identity** or **Reflection** card | **Your Journal: who you are** — *unless* the kit already gave you a Reflection card, in which case no support card, on purpose (see note) | | |
+| 2 | Overwhelmed | I feel disconnected from myself | an **Identity** or **Reflection** card | **Your Journal: who you are** — it appears. It no longer stands down (see the note) | | |
 | 3 | Overwhelmed | I'm completely on autopilot | an **Identity** or **Reflection** card | same as row 2 | | |
-| 4 | Struggling | I feel behind on everything | a **Mental** or **Practical Support** card | **Your Journal** — "Get it out of your head and onto paper." Opens a blank box, no question, on purpose | | |
+| 4 | Struggling | I feel behind on everything | a **Mental** or **Practical Support** card | **Your Journal** — "Get it out of your head and onto paper." It appears | | |
 | 5 | Overwhelmed | I feel alone in this | a **Relational** or **Connection** card | **PSI Online Support Groups** — or no card if your profile stage is past toddler, which is the stage gate, not a bug | | |
 | 6 | Overwhelmed | I haven't slept enough | a **Rest** card | **Ask your village** — must name a real person from your circle | | |
 | 7 | Struggling | I'm tight and sore all over | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
@@ -56,17 +56,27 @@ the specific card, do that row first thing on a fresh day.
 | 14 | Good | Feeling hopeful | a **Joy** card | **Rest Card Bingo** if your board is empty, **Your Rest Card** if you have squares marked | | |
 | 15 | Thriving | I feel clear and focused | a **Joy** or savour card | same as row 14 | | |
 
-**Note on rows 2 and 3.** You caught this on your last run: the kit asked you to
-write *and* the support card asked you to write, with two different questions.
-The kit now wins and the support card stands down. So on rows 2 and 3, **either**
-a Reflection card in the kit **or** the journal support card is correct — never
-both. If you see both, that's a failure.
+**Note on rows 2, 3 and 4 — this changed again on 6 December.** You caught the
+double prompt on your first run: the kit asked you to write *and* the support
+card asked you to write, with two different questions. My first fix dropped the
+support card, which turned out to be worse — it made the journal card
+unreachable on every path that could produce one, which is why you couldn't
+test 16 and 17 at all.
+
+Now **neither is dropped. They ask the same thing.** If a card in your care kit
+already asked you to write something, the journal card carries *that* question,
+so tapping through lands you on the kit's own sentence rather than a second,
+different one.
+
+So on rows 2, 3 and 4 the journal support card **should appear.** What to check
+is that it and the kit agree — see test 16.
 
 ### The journal hand-off — click through on this one
 
 | # | Step | Expect | Pass? | What you actually saw |
 |---|---|---|---|---|
-| 16 | On a row that gave you the **Your Journal: who you are** card, tap **Take a look** | The journal opens with a question already at the top, not a blank box | | |
+| 16 | On row 2 or 3, tap **Take a look** on the journal card | The journal opens with a question already at the top, not a blank box. **If one of your care kit cards told you to write something, the question is that card's line, word for word** — most likely *"Write one compassionate sentence to yourself."* If no kit card asked you to write, you get one of the four identity questions instead, e.g. *"What's something you used to love that you'd like to get back to?"* Either is a pass; two different questions is not | | |
+| 16b | On row 4, tap **Take a look** | Same rule. If the kit gave you *"Get one thing out of your head and onto paper"* you land on that line; if it gave you *"Record a voice memo on your phone"* — which is not a writing card — you get a **blank box**, which is correct for a full head | | |
 | 17 | Write a line and save | Saves normally, question still shown above it | | |
 | 18 | Open `/journal` directly, no link | Blank box with a suggested starter you can take or skip — the old behaviour | | |
 | 19 | Open `/journal?prompt=jp-nope` | Blank box. A bad id is ignored rather than breaking the page | | |
