@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { X, ChevronRight, ChevronLeft, Bookmark, CheckCircle2, ChevronDown } from 'lucide-react'
 import { MOODS, MENTAL_INDICATORS, PHYSICAL_INDICATORS, EMOTIONAL_INDICATORS } from '@/lib/mock-data'
+import { worthCarryingToJournal } from '@/lib/journal-prompts'
 import type { MoodLabel, TimeAvailable, Recommendation, RegulationType } from '@/lib/types'
 import { useAuth } from '@/lib/auth-context'
 import { supabase } from '@/lib/supabase'
@@ -868,8 +869,18 @@ export function CheckInFlow() {
                               </button>
                             </div>
                           </div>
-                        ) : rec.category === 'Reflection' ? (
+                        ) : worthCarryingToJournal(rec) ? (
                           // Reflecting here records "did it" (see saveReflection).
+                          //
+                          // Gated on the medium, not on `category === 'Reflection'`,
+                          // which offered a typing box for "Record a voice memo on
+                          // your phone" — a card that now explicitly says to do it
+                          // somewhere else. Same mistake, and the same fix, as the
+                          // journal hand-off: category describes the kind of
+                          // restoration, not where the doing happens. It also earns
+                          // a box for "Get one thing out of your head and onto
+                          // paper", which wanted one all along and is filed under
+                          // Micro Practice.
                           <div className="flex gap-1.5">
                             <button
                               onClick={() => setReflectingRecId(rec.rec_id)}
