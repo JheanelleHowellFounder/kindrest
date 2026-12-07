@@ -190,56 +190,59 @@ const TITLE_SPEAKING = [
 ]
 
 /**
- * In a description, only an explicit instruction counts.
+ * In a description, writing has to be named as a real option.
  *
- * "Draw, cook, paint, write, design" offers writing as one creative option
- * among five and is not an ask to write; "Write it down" is. A bare "write"
- * in the body is therefore not enough — the phrase has to be imperative.
+ * "Draw, cook, paint, write, design" offers writing as one of five creative
+ * acts and points at nothing to answer; "Write it down" does. A bare "write"
+ * in the body is therefore not enough — the phrase has to be concrete.
  */
 const BODY_WRITING = [
   'write it down', 'write them down', 'write down', 'writing it down',
   'onto paper', 'on paper', 'jot', 'make a list',
 ]
 
-/** A spoken alternative in the body marks the card as a menu, not an ask. */
-const BODY_SPEAKING = [
-  'say it out loud', 'say it to yourself', 'out loud', 'aloud', 'voice memo',
-]
-
 /**
- * Did this care kit card already ask her to put something into words on a page?
+ * Does this care kit card hold a question worth carrying into the journal?
  *
- * Used to decide whether the journal support card below the kit would be a
- * second, different question. When it would, the card carries the kit's
- * question instead of asking its own — one ask, in one place, honoured by the
- * page it opens.
+ * The question this answers deliberately changed once, and the change is the
+ * point. It began as "was she already commanded to write?", because the job
+ * then was deciding whether to DELETE her support card, and deleting one on a
+ * false positive is a real cost. Nothing is deleted any more — the card stays
+ * and only its destination changes — so the cost of a false positive dropped
+ * from "she loses an offer" to "she lands on the kit's sentence instead of a
+ * blank box", which is usually the better of the two.
+ *
+ * So the test is now the looser and more useful one: is there something here
+ * worth answering? A card that offers writing as one option among several
+ * counts, because carrying it in is the opposite of a conflict — the journal is
+ * one of the things it already suggested.
+ *
+ * Still excluded: cards that name speaking as the whole point, and cards that
+ * point at an action rather than a question — texting someone, reading an old
+ * message, colouring. There is nothing to answer on those.
  *
  * Heuristic by necessity: the only signal available is the founder's own copy,
- * and Airtable has no field for this. The library is small and the predicate is
- * tested against every live recommendation, so a reword that changes the answer
- * shows up as a failing test rather than as a silent wrong card.
+ * and Airtable has no field for the medium. The library is small, the cards
+ * that shaped the rule are pinned in tests, and `npm run audit:writing` checks
+ * it against everything live after a reword.
  */
-export function asksHerToWrite(rec: WritingRec | null | undefined): boolean {
+export function worthCarryingToJournal(rec: WritingRec | null | undefined): boolean {
   if (!rec) return false
   const title = (rec.title ?? '').toLowerCase()
 
-  // The title is the ask; the body only elaborates on it. So a title that
-  // names the medium settles it either way — "Record a voice memo on your
-  // phone" is not writing even though its body says "start with", and "Get one
-  // thing out of your head and onto paper" is writing even though its body
-  // offers saying it out loud as an alternative.
+  // A title that names the medium settles it either way. "Record a voice memo
+  // on your phone" and "Say out loud: I only have to handle right now" are
+  // about speaking; "Get one thing out of your head and onto paper" is about
+  // writing even though its body offers saying it aloud as an alternative.
   if (TITLE_SPEAKING.some(w => title.includes(w))) return false
   if (TITLE_WRITING.some(w => title.includes(w))) return true
 
-  // Title silent on the medium: fall back to the body, but only for an
-  // instruction, not a menu. "Say it out loud, write it down, or just sit with
-  // it" offers writing as one of three equal options and is not an ask to
-  // write; "Write it down. Three things" is. A speaking alternative in the body
-  // is what tells the two apart — and it cannot overrule a title that already
-  // named paper, which is why this runs after the title checks.
+  // Title silent on the medium: writing has to be named in the body as
+  // something she could actually do. A menu now counts — "Say it out loud,
+  // write it down, or just sit with it" offers the journal as one of three, so
+  // opening on that question honours the card rather than fighting it.
   const body = (rec.description ?? '').toLowerCase()
-  if (!BODY_WRITING.some(w => body.includes(w))) return false
-  return !BODY_SPEAKING.some(w => body.includes(w))
+  return BODY_WRITING.some(w => body.includes(w))
 }
 
 /**

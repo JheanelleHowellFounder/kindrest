@@ -40,7 +40,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { requireUser } from '@/lib/auth-server'
 import { recordCheckin } from '@/lib/checkins'
 import { decideSupport } from '@/lib/support-decision'
-import { isJournalLink, asksHerToWrite, withKitQuestion } from '@/lib/journal-prompts'
+import { isJournalLink, worthCarryingToJournal, withKitQuestion } from '@/lib/journal-prompts'
 import { getUserZone } from '@/lib/user-timezone'
 import { ADMIN_EMAILS } from '@/lib/admin'
 import { signalsFromLabels } from '@/lib/mock-data'
@@ -262,7 +262,7 @@ export async function POST(req: NextRequest) {
     // Now the card stays and carries the question the kit already asked, so the
     // page she lands on asks the same thing rather than a second thing.
     if (support && isJournalLink(support.link)) {
-      const alreadyAsked = recommendations.find(asksHerToWrite)
+      const alreadyAsked = recommendations.find(worthCarryingToJournal)
       if (alreadyAsked) support = withKitQuestion(support, alreadyAsked.title)
     }
 

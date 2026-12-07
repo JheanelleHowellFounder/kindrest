@@ -12,7 +12,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   JOURNAL_PROMPTS, promptById, promptForSignal, shuffledPrompts, withJournalPrompt,
-  asksHerToWrite, withKitQuestion, askFromQuery, MAX_ASK_LENGTH,
+  worthCarryingToJournal, withKitQuestion, askFromQuery, MAX_ASK_LENGTH,
 } from './journal-prompts'
 
 /** The shape a real support card has, so the passthrough can be checked. */
@@ -156,7 +156,7 @@ describe('the blank box still works', () => {
   })
 })
 
-describe('did the care kit already ask her to write?', () => {
+describe('does the kit card hold a question worth carrying?', () => {
   // Real copy from the live library. These are the cards that decided the
   // shape of the rule, so they are the ones worth pinning: each was judged by
   // hand first and the predicate was changed until it agreed.
@@ -170,7 +170,7 @@ describe('did the care kit already ask her to write?', () => {
       'Write a letter to yourself from six months ago',
       'Write down your values and look at how your week reflected them',
       'Write your three non-negotiables for tomorrow',
-    ]) assert.equal(asksHerToWrite(rec(t)), true, t)
+    ]) assert.equal(worthCarryingToJournal(rec(t)), true, t)
   })
 
   test('a title that says paper, does — even when the body offers speaking', () => {
@@ -178,7 +178,7 @@ describe('did the care kit already ask her to write?', () => {
     // explicitly "does not matter". An earlier version of this rule excluded it
     // on "say it out loud" and so missed the one card that says the same thing
     // as the journal card itself.
-    assert.equal(asksHerToWrite(rec(
+    assert.equal(worthCarryingToJournal(rec(
       'Get one thing out of your head and onto paper',
       'Not to solve it, just to stop carrying it. Write it down, type it in your notes app, or say it out loud to yourself. The medium does not matter.',
       'Micro Practice',
@@ -188,39 +188,66 @@ describe('did the care kit already ask her to write?', () => {
   test('a voice memo is not writing', () => {
     // #74. This is the card that broke row 4: category Reflection, nothing to
     // do with writing, and the first version of the rule keyed on category.
-    assert.equal(asksHerToWrite(rec(
+    assert.equal(worthCarryingToJournal(rec(
       'Record a voice memo on your phone',
-      'Open the voice memo app on your phone and press record. Start with right now I feel... It stays on your phone, not in Kindrest.',
+      'Open the voice memo app on your phone and press record. Start with right now I feel... and see what comes out. Sometimes saying the thing out loud is what finally lets you set it down.',
     )), false)
   })
 
-  test('writing offered as one creative option among many is not an ask', () => {
+  test('speaking named in the title is excluded however reflective it sounds', () => {
+    // #46. A question, but one she says to herself, not one to answer on paper.
+    assert.equal(worthCarryingToJournal(rec(
+      'Say out loud: "I only have to handle right now"',
+      'Just that sentence, to yourself.',
+    )), false)
+  })
+
+  test('writing as one creative option among many does not carry', () => {
     // #20. "write" appears, but so do draw, cook, paint and design.
-    assert.equal(asksHerToWrite(rec(
+    assert.equal(worthCarryingToJournal(rec(
       'Do something creative for 10 minutes',
       'Draw, cook, paint, write, design - whatever feels right and free and fun.',
       'Joy',
     )), false)
   })
 
-  test('a menu that includes writing is not an ask', () => {
+  test('a menu that includes writing DOES carry', () => {
     // #52 and #11. Both offer speaking, writing and doing nothing as equals.
-    assert.equal(asksHerToWrite(rec(
+    //
+    // This assertion was false until 6 December, when the rule's job changed.
+    // While a match meant deleting her support card, a menu was rightly
+    // excluded — too thin a basis for taking an offer away. Now a match only
+    // decides where "Take a look" lands, and landing on a question the card
+    // itself suggested writing about beats landing on a blank box. The founder
+    // spotted the gap: cards that could point her at something specific to
+    // journal about were being skipped.
+    assert.equal(worthCarryingToJournal(rec(
       'Check in: what emotion is actually here right now?',
       'Say it out loud, write it down, or just sit with it for a moment.',
-    )), false)
-    assert.equal(asksHerToWrite(rec(
+    )), true)
+    assert.equal(worthCarryingToJournal(rec(
       'Celebrate one small win',
       'Gently acknowledge it whether you say it to yourself, write it down or get a small treat!',
-    )), false)
+    )), true)
+  })
+
+  test('an action with nothing to answer does not carry', () => {
+    // #5, #48, #31, #70 — the cards that mention a medium but point at a deed.
+    for (const [t, d] of [
+      ['Text someone safe', 'Send a short message to someone who feels easy.'],
+      ['Read a message from someone who loves you', 'Scroll back and find one.'],
+      ['Color something, no goal, no rules', 'Pick any colour and fill a shape.'],
+    ] as const) {
+      assert.equal(worthCarryingToJournal(rec(t, d, 'Connection')), false, t)
+    }
   })
 
   test('an instruction in the body counts when the title is silent', () => {
     // #25 and #19 — the title names no medium, the body is imperative.
-    assert.equal(asksHerToWrite(rec(
+    assert.equal(worthCarryingToJournal(rec(
       'Name 3 things you’re grateful for', 'Write it down. Three things - real ones.',
     )), true)
-    assert.equal(asksHerToWrite(rec(
+    assert.equal(worthCarryingToJournal(rec(
       'Plan one small future support',
       'Set a timer for 5 minutes. Write down 1 thing that would be helpful for you.',
       'Practical Support',
@@ -229,15 +256,15 @@ describe('did the care kit already ask her to write?', () => {
 
   test('category is never the deciding factor', () => {
     // The bug this rule replaced: Reflection holds both #74 and #30.
-    assert.equal(asksHerToWrite(rec('Take a picture just for you', 'Point your camera at something.')), false)
-    assert.equal(asksHerToWrite(rec('Write it out', 'Anything.', 'Joy')), true)
+    assert.equal(worthCarryingToJournal(rec('Take a picture just for you', 'Point your camera at something.')), false)
+    assert.equal(worthCarryingToJournal(rec('Write it out', 'Anything.', 'Joy')), true)
   })
 
   test('nothing, or a card with no words, does not throw', () => {
-    assert.equal(asksHerToWrite(null), false)
-    assert.equal(asksHerToWrite(undefined), false)
-    assert.equal(asksHerToWrite({} as any), false)
-    assert.equal(asksHerToWrite(rec('', '')), false)
+    assert.equal(worthCarryingToJournal(null), false)
+    assert.equal(worthCarryingToJournal(undefined), false)
+    assert.equal(worthCarryingToJournal({} as any), false)
+    assert.equal(worthCarryingToJournal(rec('', '')), false)
   })
 })
 

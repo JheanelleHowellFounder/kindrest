@@ -13,7 +13,7 @@
  */
 
 import { readFileSync } from 'node:fs'
-import { asksHerToWrite } from '../lib/journal-prompts'
+import { worthCarryingToJournal } from '../lib/journal-prompts'
 
 interface Rec {
   rec_id?: number
@@ -59,9 +59,9 @@ async function main() {
   }
 
   const live = (await fetchAll('Recommendations', key, base)).filter(r => !r.retired)
-  const writing = live.filter(asksHerToWrite)
+  const writing = live.filter(worthCarryingToJournal)
 
-  console.log(`${live.length} live recommendations · ${writing.length} ask her to write\n`)
+  console.log(`${live.length} live recommendations · ${writing.length} hold a question worth carrying\n`)
   for (const r of writing) {
     console.log(`  #${String(r.rec_id).padEnd(4)} [${String(r.regulation_phase).padEnd(10)}] ${r.title}`)
   }
@@ -72,16 +72,17 @@ async function main() {
     const t = `${r.title ?? ''} ${r.description ?? ''}`.toLowerCase()
     return /write|paper|jot|journal|voice|out loud/.test(t)
   })
-  const borderline = mentions.filter(r => !asksHerToWrite(r))
+  const borderline = mentions.filter(r => !worthCarryingToJournal(r))
   if (borderline.length > 0) {
-    console.log(`\n  Mentions a medium but not counted as an ask — check these read right:`)
+    console.log(`\n  Mentions a medium but not carried — these should all be actions`)
+    console.log(`  with nothing to answer (speaking, texting, reading, colouring):`)
     for (const r of borderline) {
       console.log(`  #${String(r.rec_id).padEnd(4)} ${r.title}`)
     }
   }
 
   console.log(`\nIf any line above looks wrong, the rule is in lib/journal-prompts.ts`)
-  console.log(`(asksHerToWrite) and its tests are in lib/journal-prompts.test.ts.`)
+  console.log(`(worthCarryingToJournal) and its tests are in lib/journal-prompts.test.ts.`)
 }
 
 main().catch(err => {
