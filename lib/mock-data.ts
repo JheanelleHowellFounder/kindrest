@@ -47,6 +47,11 @@ export const MENTAL_INDICATORS: Indicator[] = [
   { id: 'm11', indicator_id: 11, mood_label: 'Okay', label: 'Lots to think about', regulation_type: 'Mental', description: '', emoji: '📋', signal: 'mental load' },
   { id: 'm12', indicator_id: 12, mood_label: 'Okay', label: 'I\'m a bit on autopilot', regulation_type: 'Identity', description: '', emoji: '🔄', signal: 'identity' },
   { id: 'm13', indicator_id: 13, mood_label: 'Okay', label: 'Managing but stretched', regulation_type: 'Mental', description: '', emoji: '😐', signal: 'mental load' },
+  // Her words. The sixth tap on this screen, and the only Okay-day way to say
+  // the load is not shared — "I'm carrying it all on my own" is an
+  // Overwhelmed-day tap, and hard days offer only `Hard day OK` rows, so
+  // household/partner had nowhere to land. Maple answers it here.
+  { id: 'm85', indicator_id: 85, mood_label: 'Okay', label: 'I\'m the default for everything', regulation_type: 'Mental', description: '', emoji: '🪫', signal: 'household/partner' },
 
   // Struggling (Off)
   { id: 'm14', indicator_id: 14, mood_label: 'Off', label: 'I\'m carrying it all on my own', regulation_type: 'Mental', description: '', emoji: '😵', signal: 'household/partner' },

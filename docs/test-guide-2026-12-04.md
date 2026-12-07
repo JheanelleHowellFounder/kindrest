@@ -59,6 +59,8 @@ the specific card, do that row first thing on a fresh day.
 | 11 | Okay | Lots to think about | a **Mental** card | **Your Journal** — in-app now sorts ahead of off-app, so this comes before Maple. Maple surfaces while the journal is cooling | | |
 | 12 | Okay | I'm a bit on autopilot | an **Identity** or **Reflection** card | **Your Journal: who you are** — in-app ahead of off-app. Motherkind surfaces while the journal is cooling | | |
 | 13 | Okay | My shoulders are tight | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
+| 13b | Okay | I'm the default for everything | a **Mental** or **Practical Support** card | **Maple.** Her new tap, and the only Okay-day route to `household/partner` — Give InKind no longer carries that signal | | |
+| 13c | Okay | I'm the default for everything **and** Lots to think about | — | **Your Journal.** `mental load` outranks `household/partner`, by design. Not a failure of 13b | | |
 | 14 | Good | Feeling hopeful | a **Joy** card | **Rest Card Bingo** if your board is empty, **Your Rest Card** if you have squares marked | | |
 | 15 | Thriving | I feel clear and focused | a **Joy** or savour card | same as row 14 | | |
 
