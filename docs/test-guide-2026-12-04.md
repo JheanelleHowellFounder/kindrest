@@ -40,6 +40,12 @@ the specific card, do that row first thing on a fresh day.
 
 | # | Mood | Tap only this | Expect: care kit includes | Expect: support card | Pass? | What you actually saw |
 |---|---|---|---|---|---|---|
+> **Run the flag-off tests first, before anything with `supportTest=1`.**
+> A `shown` row is recorded even in test mode, and the once-a-day rule reads
+> every `shown` row for the day regardless of the flag. So a morning of
+> test-mode runs makes tests 20, 21 and 22 untestable until midnight — the
+> same way the safety test used to black out everything after it.
+
 | 1 | Struggling | I'm touched out | a **Sensory** or **Environment Reset** card — lowering noise, light, or input | **No card** — the kit answers this on purpose | | |
 | 2 | Overwhelmed | I feel disconnected from myself | an **Identity** or **Reflection** card | **Your Journal: who you are** — it appears. It no longer stands down (see the note) | | |
 | 3 | Overwhelmed | I'm completely on autopilot | an **Identity** or **Reflection** card | same as row 2 | | |
@@ -87,7 +93,8 @@ is that it and the kit agree — see test 16.
 |---|---|---|---|---|
 | 20 | Row 14, then drop to `/check-in?supportTest=0` and do row 14 again | The second time shows no card — once a day | | |
 | 21 | Row 14 on two different days | The Rest Card nudge appears **both** days. This is the cooldown exemption working | | |
-| 22 | With `?supportTest=0`, tap **Not for me** on any card, then redo that check-in | That support never comes back — a dismissal is permanent. In TEST MODE it is now ignored *and not recorded*, so testing can't retire your real library rows | | |
+| 22 | With `?supportTest=0`, on the day's **first** check-in, tap **Not for me** | The card goes. Nothing more is provable today — the once-a-day cap would hide the next card anyway, so a same-day redo tells you nothing | | |
+| 22b | **The next day**, flag off, redo that same check-in | A **different** card. The dismissed one never returns. This is the half that actually proves the dismissal, and it cannot be done on the same day | | |
 
 ### Test this one LAST. It ends your session.
 
