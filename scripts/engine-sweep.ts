@@ -8,7 +8,8 @@
  *
  *   npm run sweep:engine
  */
-import { runSupportDecision, type SupportHistory, type SupportItem } from '@/lib/support-policy'
+import { runSupportDecision, type SupportHistory } from '@/lib/support-policy'
+import type { SupportItem } from '@/lib/airtable'   // type-only: erased, so airtable's cache() never runs
 import { signalsFromLabels } from '@/lib/mock-data'
 import { withJournalPrompt } from '@/lib/journal-prompts'
 

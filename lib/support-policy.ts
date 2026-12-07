@@ -345,3 +345,21 @@ export async function runSupportDecision(
 
 /** Exported for tests only. */
 export const __test = { SIGNAL_PRIORITY, COST_ORDER, stageMatches }
+
+// ─── Exposed for the audit only ──────────────────────────────────────────────
+// scripts/engine-audit.ts checks that nothing has drifted out from under the
+// ordering: a signal no row answers, a Cost value Airtable allows but the sort
+// has never heard of. Read-only aliases, so the audit cannot quietly become a
+// second source of truth for any of them.
+export const SIGNAL_PRIORITY_FOR_AUDIT: readonly Signal[] = SIGNAL_PRIORITY
+export const ANSWERED_BY_CARE_KIT_FOR_AUDIT: ReadonlySet<Signal> = ANSWERED_BY_CARE_KIT
+export const COST_ORDER_FOR_AUDIT: Readonly<Record<string, number>> = COST_ORDER
+export const EFFORT_ORDER_FOR_AUDIT: Readonly<Record<string, number>> = EFFORT_ORDER
+export const HARD_DAY_MOODS_FOR_AUDIT: ReadonlySet<string> = HARD_DAY_MOODS
+
+/** Every signal, from the type, so the audit cannot fall behind the union. */
+export const SUPPORT_SIGNALS_FOR_AUDIT: readonly Signal[] = [
+  'overstimulated', 'sleep', 'body tension', 'body recovery', 'feeding pain',
+  'mental load', 'household/partner', 'meals', 'isolation', 'identity',
+  'doing well',
+] as const
