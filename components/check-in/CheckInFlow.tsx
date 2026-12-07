@@ -156,6 +156,9 @@ export function CheckInFlow() {
 
   // One piece of outside support, decided server-side. Usually null.
   const [support, setSupport] = useState<SupportCard | null>(null)
+  /** Which ordering answered. Shown in the flag strip so a test run can never
+   *  again be spent wondering whether the build is the new one. */
+  const [policyVersion, setPolicyVersion] = useState<string | null>(null)
   const [supportDismissed, setSupportDismissed] = useState(false)
   // 'shown' is recorded when the card reaches the screen, not when it is
   // decided — so a row in support_suggestions means she saw it. This keeps it
@@ -243,6 +246,7 @@ export function CheckInFlow() {
         // swap, and overwriting here would make the card vanish mid-decision.
         if (!reuseCheckinId) {
           setSupport((data.support as SupportCard | null) ?? null)
+          setPolicyVersion((data.policyVersion as string | null) ?? null)
           setSupportDismissed(false)
         }
         // She completed a check-in and got her kit. No mood, no indicators — just that.
@@ -488,6 +492,11 @@ export function CheckInFlow() {
           <span className="font-sans text-[10.5px] text-chocolate/45">
             once-a-day and cooldowns off
           </span>
+          {policyVersion && (
+            <span className="font-mono text-[9.5px] text-chocolate/35">
+              {policyVersion}
+            </span>
+          )}
         </div>
       )}
 

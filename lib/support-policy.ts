@@ -73,6 +73,15 @@ const COST_ORDER: Record<string, number> = {
 const UNKNOWN_COST = 4
 
 /** Least of her first, within a tier. Unfilled sorts last, not first. */
+/**
+ * Bumped by hand whenever the ordering changes.
+ *
+ * It exists because a test run was spent on a question no one could answer
+ * from the screen: is this the build with the change in it? The flag strip
+ * shows this string, so the answer is always visible.
+ */
+export const POLICY_VERSION = 'order-2: in-app, cost, effort, name'
+
 const EFFORT_ORDER: Record<string, number> = {
   'None': 0,
   'Low': 1,
