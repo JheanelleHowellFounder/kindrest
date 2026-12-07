@@ -50,7 +50,7 @@ the specific card, do that row first thing on a fresh day.
 | 2 | Overwhelmed | I feel disconnected from myself | an **Identity** or **Reflection** card | **Your Journal: who you are** — it appears. It no longer stands down (see the note) | | |
 | 3 | Overwhelmed | I'm completely on autopilot | an **Identity** or **Reflection** card | same as row 2 | | |
 | 4 | Struggling | I feel behind on everything | a **Mental** or **Practical Support** card | **Your Journal** — "Get it out of your head and onto paper." It appears | | |
-| 5 | Overwhelmed | I feel alone in this | a **Relational** or **Connection** card | **PSI Online Support Groups** — or no card if your profile stage is past toddler, which is the stage gate, not a bug | | |
+| 5 | Overwhelmed | I feel alone in this | a **Relational** or **Connection** card | **No card.** PSI is the only `isolation` row ticked Hard day OK, and it is gated to pregnant/newborn/infant/toddler. Your profile says `school_age`, so silence is the correct answer, not a bug | | |
 | 6 | Overwhelmed | I haven't slept enough | a **Rest** card | **Ask your village** — must name a real person from your circle | | |
 | 7 | Struggling | I'm tight and sore all over | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
 | 8 | Struggling | Headache or physical discomfort | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
