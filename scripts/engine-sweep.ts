@@ -56,7 +56,8 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  { n: '1',  mood: 'struggling',  taps: ["I'm touched out"], expect: null, note: 'the kit answers this one' },
+  { n: '1',  mood: 'struggling',  taps: ["I'm touched out"], expect: 'Loop Engage 2',
+    note: 'was null while overstimulated was excluded; now the hard-day tick decides' },
   { n: '2',  mood: 'overwhelmed', taps: ['I feel disconnected from myself'], expect: 'Your Journal: who you are' },
   { n: '3',  mood: 'overwhelmed', taps: ["I'm completely on autopilot"], expect: 'Your Journal: who you are' },
   { n: '4',  mood: 'struggling',  taps: ['I feel behind on everything'], expect: 'Your Journal' },

@@ -46,7 +46,7 @@ the specific card, do that row first thing on a fresh day.
 
 | # | Mood | Tap only this | Expect: care kit includes | Expect: support card | Pass? | What you actually saw |
 |---|---|---|---|---|---|---|
-| 1 | Struggling | I'm touched out | a **Sensory** or **Environment Reset** card — lowering noise, light, or input | **No card** — the kit answers this on purpose | | |
+| 1 | Struggling | I'm touched out | a **Sensory** or **Environment Reset** card — lowering noise, light, or input | **Loop Engage 2.** Was "no card": `overstimulated` used to be excluded outright, which hid two reviewed rows on every day. Her call — the kit's "Lower the noise" and earplugs are complementary — plus her Hard day OK tick on Loop | | |
 | 2 | Overwhelmed | I feel disconnected from myself | an **Identity** or **Reflection** card | **Your Journal: who you are** — it appears. It no longer stands down (see the note) | | |
 | 3 | Overwhelmed | I'm completely on autopilot | an **Identity** or **Reflection** card | same as row 2 | | |
 | 4 | Struggling | I feel behind on everything | a **Mental** or **Practical Support** card | **Your Journal** — "Get it out of your head and onto paper." It appears | | |
