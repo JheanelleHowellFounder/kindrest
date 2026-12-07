@@ -38,14 +38,14 @@ the specific card, do that row first thing on a fresh day.
 
 ## The table
 
-| # | Mood | Tap only this | Expect: care kit includes | Expect: support card | Pass? | What you actually saw |
-|---|---|---|---|---|---|---|
 > **Run the flag-off tests first, before anything with `supportTest=1`.**
 > A `shown` row is recorded even in test mode, and the once-a-day rule reads
 > every `shown` row for the day regardless of the flag. So a morning of
 > test-mode runs makes tests 20, 21 and 22 untestable until midnight — the
 > same way the safety test used to black out everything after it.
 
+| # | Mood | Tap only this | Expect: care kit includes | Expect: support card | Pass? | What you actually saw |
+|---|---|---|---|---|---|---|
 | 1 | Struggling | I'm touched out | a **Sensory** or **Environment Reset** card — lowering noise, light, or input | **No card** — the kit answers this on purpose | | |
 | 2 | Overwhelmed | I feel disconnected from myself | an **Identity** or **Reflection** card | **Your Journal: who you are** — it appears. It no longer stands down (see the note) | | |
 | 3 | Overwhelmed | I'm completely on autopilot | an **Identity** or **Reflection** card | same as row 2 | | |
