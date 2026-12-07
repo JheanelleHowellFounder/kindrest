@@ -29,8 +29,15 @@
 19. [Positioning, Warm Lines & Pausing the Daily Email — 8 September 2026](#positioning-warm-lines--pausing-the-daily-email--8-september-2026)
 20. [The Rest Card Rebuild — 8 September 2026](#the-rest-card-rebuild--8-september-2026)
 21. [Counting Check-ins — 15 September 2026](#counting-check-ins--15-september-2026)
-22. [Feature Log](#feature-log)
-23. [If You're Handing This Off to a Developer](#if-youre-handing-this-off-to-a-developer)
+22. [Journal Starters, and Who Owns the List — 2 October 2026](#journal-starters-and-who-owns-the-list--2-october-2026)
+23. [Her Timezone, the Mood Chart and Top Strategies — 14 October 2026](#her-timezone-the-mood-chart-and-top-strategies--14-october-2026)
+24. [The Recommendations Reset — 24 November 2026](#the-recommendations-reset--24-november-2026)
+25. [The Support Card — 3 December 2026](#the-support-card--3-december-2026)
+26. [Ordering, Reachability and Who Owns the Library — 7 December 2026](#ordering-reachability-and-who-owns-the-library--7-december-2026)
+27. [Updating Airtable — the process, and the checks](#updating-airtable--the-process-and-the-checks)
+28. [Why this makes Kindrest better](#why-this-makes-kindrest-better)
+29. [Feature Log](#feature-log)
+30. [If You're Handing This Off to a Developer](#if-youre-handing-this-off-to-a-developer)
 
 ---
 
@@ -2288,7 +2295,8 @@ can be Physical and still point at `meals`. Signals cross the three screens:
 `overstimulated` is reachable from all of them, `sleep` and `identity` from
 two.
 
-**34 of 71 taps carry a signal.** The rest are mostly positive states, where
+**34 of 71 taps carry a signal.** (As of 7 December: 62 of 72 — see the
+7 December chapter.) The rest are mostly positive states, where
 there is nothing to offer and nothing wrong with that.
 
 The server receives tap **labels**, not ids, so `signalsFromLabels()` looks
@@ -2419,6 +2427,259 @@ Rows with no name, no link or no signal are dropped.
 Shipped as `21bd6fb` through `0ef81a0`.
 
 
+
+## Ordering, Reachability and Who Owns the Library — 7 December 2026
+
+The support card worked. What it *chose* was decided by cost and then the
+alphabet, which is how "Your Journal" — free, already hers, two taps away —
+came last in a list of podcasts.
+
+Shipped to production as 42 commits. 158 unit tests, plus two scripts that test
+the engine against the live library: `npm run sweep:engine` and
+`npm run audit:engine`.
+
+### Least asked of her first
+
+The ordering within a signal was `cost → name`. Cost cannot tell the difference
+between a row that opens inside Kindrest and one that asks her to leave, make an
+account and come back — both are `Free`. So it fell through to the alphabet.
+
+Now four keys, in this order:
+
+1. **In-app before off-app** — what is already hers
+2. **Cost** — Free, Under $25, $25–$75, $75+
+3. **Effort** — None, Low, Some
+4. **Name**, last, by which point it is only separating genuine equals
+
+`Effort` was in Airtable and had never been read by anything. It is now.
+
+The consequence, stated plainly because it is a real trade: for `identity` and
+`mental load` on soft days, her journal now wins and the podcasts come second.
+They are not gone — see reachability below — but they are no longer first.
+
+### The kit's question travels with the card
+
+Two asks to write on one screen is one ask too many. The first fix dropped the
+support card when the kit already pointed at the journal, which was worse than
+the bug: it removed the card entirely.
+
+What ships instead: when a kit recommendation asks her to write something, the
+support card carries **that** question into the journal, so the page opens on
+something to answer rather than a blank box and a shuffle. `withKitQuestion()`
+in `lib/journal-prompts.ts`.
+
+The gate for "is this card asking her to write" was `category === 'Reflection'`.
+That was wrong twice over — it matched a voice-memo card, which is not writing,
+and missed a "get it onto paper" card filed as Micro Practice. **Category
+describes the kind of restoration, not the medium.** `worthCarryingToJournal()`
+reads the title first, then the body, and was checked against all 63 live
+recommendations rather than reasoned about.
+
+### Two reviewed rows that could never appear
+
+`ANSWERED_BY_CARE_KIT` held `overstimulated`, on the argument that the kit
+answers it with "Lower the noise". The effect was that two rows she had
+reviewed and ticked active — Loop Engage 2 and Sensational Moms — could never
+be offered, on any day, for any mood. Not rarely. Never.
+
+Her call: earplugs and "lower the noise" are complementary, not duplicates. The
+set is now empty, and the **hard-day gate** does the work instead — which is
+the right guard, because a purchase is a task. Loop Engage 2 is ticked
+`Hard day OK` and owns the hard day; Sensational Moms is free and owns the soft
+days.
+
+### The unspoken no now expires
+
+`MAX_UNOPENED_SHOWS = 3` retired a row permanently after three unopened shows.
+Per row, reasonable. In aggregate it retired the **whole signal** after three
+rounds, because every row for that signal reached three shows at about the same
+time.
+
+Simulated over 100 days of the same tap, before the fix:
+
+```
+d1 JOURNAL | d2 Motherkind | d3 Welcome Mama | silence ×3
+d6 JOURNAL | d7 Motherkind | d8 Welcome Mama | silence ×3
+d13 JOURNAL | d14 Motherkind | d15 Welcome Mama | silence forever
+```
+
+The mother it failed hardest is the one it should serve best: the one whose
+mental load is heavy every single day, who keeps naming it and after a
+fortnight is answered by nothing, ever again, on the one thing she keeps
+naming.
+
+`SOFT_NO_DAYS = 60`. The rotation now resumes on day 74. A **dismissal** — her
+tapping "Not for me" — is still permanent, because that one she chose out loud.
+
+`historyFrom()` moved to `lib/support-history.ts` and is pure. It had been
+behind `support-decision.ts`'s Airtable import, which cannot load outside Next,
+so no cooldown could be tested and the only way to check one was to wait a
+fortnight. Waiting is how this survived unnoticed. There are now 24 tests on it.
+
+### One answer to "is this link ours"
+
+Three places decided it independently: the ordering (sorts in-app first), the
+card's "Take a look" button (routes rather than opening a tab), and the journal
+carry. They agreed on every row in the library and disagreed in general —
+`app.kindrest.co` sorted as ours and then opened in a new tab as a stranger's.
+
+`lib/links.ts`, once, with `isInAppLink()` and `appPath()`. The lookalike case
+is under test: `kindrest.co.evil.test` is **not** ours, which is why the check
+is `endsWith('.kindrest.co')` and not `endsWith('kindrest.co')`. Routing that
+into the app would have been a redirect to a stranger's site wearing our name.
+
+`HARD_DAY_MOODS` was also defined twice, identically, in the policy and the
+care-kit route. Now exported from the policy.
+
+### Test mode no longer poisons the account it tests
+
+`/check-in?supportTest=1` skips the once-a-day and cooldown rules. Three things
+were wrong with it, each of which cost a test run:
+
+- **It lapsed mid-run.** Read once at mount from the URL, so in-app navigation
+  dropped it. Now held in `sessionStorage`, cleared by `?supportTest=0` or
+  closing the tab. Note it is per-hostname, so a new preview URL needs the
+  parameter again.
+- **The badge lived inside the support card.** So when no card appeared — the
+  one case that needs explaining — the indicator explaining why was also
+  missing. It is a strip at the top of every screen of the flow now.
+- **Dismissals were being recorded.** Tapping "Not for me" to check the button
+  permanently retired real rows from her own account. In test mode the card now
+  goes away and nothing is written.
+
+The strip also carries `POLICY_VERSION`. A full test run was once spent on a
+question the screen could not answer: *is this the build with the change in
+it?* It reads `order-2: in-app, cost, effort, name`.
+
+---
+
+## Updating Airtable — the process, and the checks
+
+### Which tables are live, and which are not
+
+| Table | Read by | Freshness |
+|---|---|---|
+| **Support Library** | the support card | **never cached** — edits are live immediately |
+| **Recommendations** | the care kit | 10 minutes |
+| **Care Kit Lines** | header, "showed up" lines | 60 seconds |
+| **Rest Card Squares** | the Rest Card | 60 seconds |
+| **Indicators** | ⚠️ **nothing** | — |
+| **Mood** | ⚠️ **nothing** | — |
+
+**Editing the Indicators or Mood tables does nothing.** `getIndicators()` and
+`getMoods()` exist in `lib/airtable.ts` and are called from nowhere. The
+check-in reads its taps and moods from `lib/mock-data.ts`, in code. A new tap
+or a reworded tap is a code change and a deploy, not an Airtable edit. This is
+worth knowing before spending an afternoon on it.
+
+### The Support Library, field by field
+
+| Field | What it does |
+|---|---|
+| `active` | **The sign-off gate.** A row is unreviewed until a human ticks it. A missing tick always means hidden, including on the day the column is added — absent is never inferred as yes. Unticking is how a row is pulled. |
+| `Signals` | Which taps it answers. A row with no signal is dropped. |
+| `Hard day OK` | Whether it may be offered on an Overwhelmed or Struggling day. Unticked means soft days only. |
+| `Cost` | Second sort key. Must be one of Free, Under $25, $25 - $75, $75+. |
+| `Effort` | Third sort key. Must be one of None, Low, Some. |
+| `Link` | Must be absolute (`https://…`) or rooted (`/journal`). A kindrest.co link sorts and routes as in-app. |
+| `Stage` | `all`, or the stages it suits. An unknown stage sees only `all`. |
+| `Why it helps` | Her words, shown on the card. `{name}` is filled from her support circle. |
+| `Name` | Last sort key, and the two Rest Card rows are matched **by name** — renaming those two changes which voice she gets. |
+
+A row missing a `Name` or a `Link` is dropped silently.
+
+### The process for a library change
+
+1. **Make the edit in Airtable.** It is live on the next check-in — no deploy,
+   no cache wait. That is deliberate: `active` is the clinical gate, and a
+   decision about what a mother is shown should take effect when it is made.
+2. **Run `npm run audit:engine`.** It reads the live library and checks what a
+   passing build cannot:
+   - every signal a tap can emit has a row that answers it, or is answered by
+     the kit on purpose
+   - every hard-day signal has a `Hard day OK` row
+   - every `Cost` and `Effort` value is one the sort recognises — a value
+     Airtable allows but the ordering has never heard of sorts as *unknown*,
+     which means last
+   - every active row can actually appear, and whether it is ever first choice
+   - every link is usable, and a kindrest.co link is really in-app
+3. **Run `npm run sweep:engine`.** Replays every row of the test guide through
+   the real ordering against the live library, including the day-and-history
+   cases with constructed histories. 22 cases.
+4. **Read the warnings, don't just check for failures.** A `WARN` is usually a
+   trade rather than a bug, but it is the trade you should know you made.
+
+### What the audit's two kinds of unreachable mean
+
+This distinction matters, and an earlier version of the audit got it wrong and
+misled a decision.
+
+- **"never first choice, shown once the row above it cools"** — fine. The
+  5-day shown-cooldown hands that row its turn. Over 100 days of the same tap,
+  the three rows for a signal are each shown the same number of times.
+- **"can never appear on any day"** — a bug. The row is ticked active and
+  reviewed and no mother will ever see it.
+
+The audit ran every combination against a clean history and reported the first
+as the second. It said 8 of 17 rows were unreachable; the true number was 0.
+**Measure before fixing**, and when the measurement disagrees with the
+reasoning, trust the measurement.
+
+### Where the ordering can still surprise you
+
+`SIGNAL_PRIORITY` decides which signal wins when she taps several, and
+`isolation` is first, `doing well` last. So:
+
+- `mental load` outranks `household/partner`. Tapping "I'm the default for
+  everything" **and** "Lots to think about" gives the journal, not Maple.
+- A signal that is only tappable on a hard day needs a `Hard day OK` row or it
+  is always silence. `household/partner` had exactly one tap, on an
+  Overwhelmed day — which is why the new Okay-day tap exists.
+
+### Library changes made this release
+
+- **Loop Engage 2** — ticked `Hard day OK`. Knowingly: it is a $25–$75 product
+  on a hard day, which the gate exists to prevent. Unticking reverses it
+  immediately.
+- **Maple** — `Effort` from Some to Low.
+- **Give InKind** — `household/partner` removed; it keeps `meals`, which is
+  what a meal-delivery registry is for. It had been the answer to "I'm carrying
+  it all on my own".
+- **New tap** (code, not Airtable): 🪫 *"I'm the default for everything"*,
+  Okay-day Mind, carrying `household/partner`. Her words. The sixth tap on that
+  screen — the only screen with six.
+
+**72 taps, 62 carrying one of 9 signals**, across 17 active library rows.
+
+---
+
+## Why this makes Kindrest better
+
+Against the three questions every feature has to answer:
+
+**Does it lower a mental, physical or emotional barrier?** The check-in collects
+the barrier three times a day. The support card used to answer it with whatever
+sorted first alphabetically. Now what is already hers comes first, then what is
+cheapest, then what asks least of her. The journal she already has beats a
+podcast she has to go find.
+
+**Does it take something off her plate instead of adding to it?** The kit's
+question travels into the journal, so she lands on something to answer rather
+than a blank box and a shuffle — one decision removed at the exact moment
+deciding is hardest. The hard-day gate keeps purchases off the days she cannot
+act on them.
+
+**Does it help her feel seen and heard as a woman, not only as a mom?** This is
+the one the release actually turned on. A mother whose mental load is heavy
+every day used to be answered for thirteen days and then never again — the app
+went quiet on the one thing she kept naming. That is the opposite of being
+heard. It now comes back.
+
+And "I'm the default for everything" exists because the only way to say the
+load isn't shared was on an overwhelmed day. Now she can say it on an ordinary
+one, and be answered.
+
+---
 
 ## Feature Log
 
@@ -2723,4 +2984,4 @@ If they can explain all five clearly, they're ready to work on Kindrest.
 
 ---
 
-*This document was last updated 3 December 2026. If significant changes are made to the architecture, update this guide so the next person has an accurate map.*
+*This document was last updated 7 December 2026. If significant changes are made to the architecture, update this guide so the next person has an accurate map.*
