@@ -50,8 +50,8 @@ the specific card, do that row first thing on a fresh day.
 | 8 | Struggling | Headache or physical discomfort | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
 | 9 | Overwhelmed | I can feel the stress in my body | a **Physical** or **Rest** card | **SunnyBay neck and shoulder wrap** | | |
 | 10 | Overwhelmed | I haven't eaten much today | anything — `meals` is not routed, by decision | **Give InKind** or **Meal Train** | | |
-| 11 | Okay | Lots to think about | a **Mental** card | **Maple** — free, so it sorts before Your Journal. A shared list on an okay day; tell me if you disagree | | |
-| 12 | Okay | I'm a bit on autopilot | an **Identity** or **Reflection** card | **The Motherkind Podcast** | | |
+| 11 | Okay | Lots to think about | a **Mental** card | **Your Journal** — in-app now sorts ahead of off-app, so this comes before Maple. Maple surfaces while the journal is cooling | | |
+| 12 | Okay | I'm a bit on autopilot | an **Identity** or **Reflection** card | **Your Journal: who you are** — in-app ahead of off-app. Motherkind surfaces while the journal is cooling | | |
 | 13 | Okay | My shoulders are tight | a **Physical** or **Movement** card | **SunnyBay neck and shoulder wrap** | | |
 | 14 | Good | Feeling hopeful | a **Joy** card | **Rest Card Bingo** if your board is empty, **Your Rest Card** if you have squares marked | | |
 | 15 | Thriving | I feel clear and focused | a **Joy** or savour card | same as row 14 | | |
