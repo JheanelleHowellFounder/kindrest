@@ -17,11 +17,16 @@ import type { SupportItem } from '@/lib/airtable'
 
 const item = (
   id: string, name: string, signals: string[], kind: string,
-  cost: string | null, stages: string[], hardDayOk: boolean
+  cost: string | null, stages: string[], hardDayOk: boolean,
+  opts: { effort?: string | null; link?: string } = {}
 ): SupportItem => ({
   id, name, signals, kind, mode: 'Borrow', cost, stages,
   hardDayOk, clinicalReview: false,
-  link: `https://example.test/${id}`, whyItHelps: `why ${name}`,
+  effort: opts.effort ?? 'Low',
+  // Outside Kindrest unless a test says otherwise, which is what nearly every
+  // row in the real library is. `askLevel` keys off this host.
+  link: opts.link ?? `https://example.test/${id}`,
+  whyItHelps: `why ${name}`,
 })
 
 /** The eight live rows, as getSupportLibrary would return them. */
@@ -564,4 +569,119 @@ test('an unreachable library stops before safety', async () => {
   )
   assert.equal(r, null)
   assert.equal(calls.safety, 0)
+})
+
+describe('what gets offered when several rows fit — least asked of her first', () => {
+  const okay = (pool: SupportItem[], label: string) => chooseSupport({
+    signals: signalsFromLabels([label]),
+    mood: 'okay',
+    stage: 'infant',
+    pool,
+    isSwap: false,
+    unsafe: false,
+    shownToday: false,
+    cooling: new Set<string>(),
+    softNo: new Set<string>(),
+    dismissed: new Set<string>(),
+  })
+
+  // The case that prompted this: five free identity rows, so cost separated
+  // nothing and the alphabet decided. "Your Journal: who you are" sorts last
+  // of the five, which made her own journal unreachable on an ordinary day.
+  const JOURNAL = item('r_j', 'Your Journal: who you are', ['identity'], 'Resource', 'Free', ['all'], true,
+    { effort: 'None', link: 'https://kindrest.co/journal' })
+  const PODCAST = item('r_p', 'The Motherkind Podcast', ['identity'], 'Resource', 'Free', ['all'], false,
+    { effort: 'None' })
+  const WELCOME = item('r_w', 'Welcome Mama', ['identity'], 'Resource', 'Free', ['all'], false,
+    { effort: 'None' })
+
+  test('her own page beats a free thing outside, whatever the alphabet says', () => {
+    const got = okay([PODCAST, WELCOME, JOURNAL], 'I feel disconnected from myself')
+    assert.equal(got?.name, 'Your Journal: who you are')
+  })
+
+  test('order of the pool does not matter', () => {
+    for (const pool of [[JOURNAL, PODCAST, WELCOME], [WELCOME, JOURNAL, PODCAST]]) {
+      assert.equal(okay(pool, 'I feel disconnected from myself')?.name, 'Your Journal: who you are')
+    }
+  })
+
+  test('a paid row can never outrank her own journal', () => {
+    // Makes "commission never affects ordering" structural: a paid row does
+    // not reach the same tier, so no tie-break can promote it.
+    const paid = item('r_$', 'A Paid Thing', ['identity'], 'Product', 'Under $25', ['all'], true,
+      { effort: 'None' })
+    assert.equal(okay([paid, JOURNAL], 'I feel disconnected from myself')?.name,
+      'Your Journal: who you are')
+  })
+
+  test('among things outside, free still comes before paid', () => {
+    const free = item('r_f', 'Zebra Free Thing', ['identity'], 'Resource', 'Free', ['all'], true, { effort: 'Some' })
+    const paid = item('r_$', 'A Paid Thing', ['identity'], 'Product', 'Under $25', ['all'], true, { effort: 'None' })
+    assert.equal(okay([paid, free], 'I feel disconnected from myself')?.name, 'Zebra Free Thing')
+  })
+
+  test('effort separates two rows that cost the same and sit outside', () => {
+    const easy = item('r_z', 'Zebra, no effort', ['identity'], 'Resource', 'Free', ['all'], true, { effort: 'None' })
+    const work = item('r_a', 'Apple, some effort', ['identity'], 'Resource', 'Free', ['all'], true, { effort: 'Some' })
+    // Alphabetically Apple wins; by effort Zebra does, and effort is the point.
+    assert.equal(okay([work, easy], 'I feel disconnected from myself')?.name, 'Zebra, no effort')
+  })
+
+  test('an unfilled effort sorts last, not first', () => {
+    const known = item('r_z', 'Zebra, no effort', ['identity'], 'Resource', 'Free', ['all'], true, { effort: 'None' })
+    const blank = item('r_a', 'Apple, effort unknown', ['identity'], 'Resource', 'Free', ['all'], true, { effort: null })
+    assert.equal(okay([blank, known], 'I feel disconnected from myself')?.name, 'Zebra, no effort')
+  })
+
+  test('name still breaks a genuine tie, so the same tap gives the same card', () => {
+    const a = item('r_1', 'Apple', ['identity'], 'Resource', 'Free', ['all'], true, { effort: 'None' })
+    const z = item('r_2', 'Zebra', ['identity'], 'Resource', 'Free', ['all'], true, { effort: 'None' })
+    assert.equal(okay([z, a], 'I feel disconnected from myself')?.name, 'Apple')
+    assert.equal(okay([a, z], 'I feel disconnected from myself')?.name, 'Apple')
+  })
+
+  test('a hard day is unaffected — the journal already won there', () => {
+    const got = chooseSupport({
+      signals: signalsFromLabels(['I feel disconnected from myself']),
+      mood: 'overwhelmed', stage: 'infant', pool: [PODCAST, WELCOME, JOURNAL],
+      isSwap: false, unsafe: false, shownToday: false,
+      cooling: new Set<string>(), softNo: new Set<string>(), dismissed: new Set<string>(),
+    })
+    assert.equal(got?.name, 'Your Journal: who you are')
+  })
+
+  test('a malformed link is treated as outside, not as hers', () => {
+    const bad = item('r_b', 'Apple Broken Link', ['identity'], 'Resource', 'Free', ['all'], true,
+      { effort: 'None', link: 'not a url' })
+    assert.equal(okay([bad, JOURNAL], 'I feel disconnected from myself')?.name,
+      'Your Journal: who you are')
+  })
+
+  test('a kindrest subdomain counts as hers', () => {
+    const sub = item('r_s', 'Zebra On A Subdomain', ['identity'], 'Resource', 'Free', ['all'], true,
+      { effort: 'None', link: 'https://app.kindrest.co/journal' })
+    assert.equal(okay([PODCAST, sub], 'I feel disconnected from myself')?.name, 'Zebra On A Subdomain')
+  })
+
+  test('a lookalike host is not hers', () => {
+    // kindrest.co.evil.test must not read as kindrest.co.
+    const fake = item('r_x', 'Apple Lookalike', ['identity'], 'Resource', 'Free', ['all'], true,
+      { effort: 'None', link: 'https://kindrest.co.evil.test/journal' })
+    assert.equal(okay([fake, JOURNAL], 'I feel disconnected from myself')?.name,
+      'Your Journal: who you are')
+  })
+})
+
+test('a relative path counts as hers', () => {
+  // Checked before URL parsing, so a real path works while a junk string does
+  // not — resolving both against a kindrest base made them indistinguishable.
+  const rel = item('r_r', 'Zebra Relative', ['identity'], 'Resource', 'Free', ['all'], true,
+    { effort: 'None', link: '/journal' })
+  const out = item('r_o', 'Apple Outside', ['identity'], 'Resource', 'Free', ['all'], true,
+    { effort: 'None' })
+  const got = chooseSupport({
+    ...base, pool: [out, rel], signals: taps('I feel disconnected from myself'), mood: 'okay',
+  })
+  assert.equal(got?.name, 'Zebra Relative')
 })

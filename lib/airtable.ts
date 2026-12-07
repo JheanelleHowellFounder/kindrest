@@ -291,6 +291,8 @@ interface AirtableSupportFields {
   Kind?: string
   Mode?: string
   Cost?: string
+  /** None | Low | Some — what taking this up costs her, apart from money. */
+  Effort?: string
   Stage?: string[]
   'Hard day OK'?: boolean
   active?: boolean
@@ -308,6 +310,8 @@ export interface SupportItem {
   kind: string
   mode: string
   cost: string | null
+  /** None | Low | Some. Ordering key, after cost. */
+  effort: string | null
   stages: string[]
   hardDayOk: boolean
   clinicalReview: boolean
@@ -343,6 +347,7 @@ export const getSupportLibrary = cache(async (): Promise<SupportItem[]> => {
       kind: (r.fields.Kind ?? '').trim(),
       mode: (r.fields.Mode ?? '').trim(),
       cost: r.fields.Cost?.trim() || null,
+      effort: r.fields.Effort?.trim() || null,
       stages: (r.fields.Stage ?? []).map(s => s.trim()),
       hardDayOk: r.fields['Hard day OK'] === true,
       clinicalReview: r.fields['Clinical Review'] === true,

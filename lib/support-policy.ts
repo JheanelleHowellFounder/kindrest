@@ -72,6 +72,53 @@ const COST_ORDER: Record<string, number> = {
 }
 const UNKNOWN_COST = 4
 
+/** Least of her first, within a tier. Unfilled sorts last, not first. */
+const EFFORT_ORDER: Record<string, number> = {
+  'None': 0,
+  'Low': 1,
+  'Some': 2,
+}
+const UNKNOWN_EFFORT = 3
+
+/**
+ * How much does this ask of her? Lower asks less.
+ *
+ *   0  already hers — a page inside Kindrest. No new tab, no account, no
+ *      stranger, nothing to buy, and a thing she already owns.
+ *   1  everything else, ordered by cost below.
+ *
+ * This replaced an ordering of cost-then-alphabet, under which every row for a
+ * signal was Free and so the alphabet decided. "Your Journal: who you are"
+ * sorts last of five free identity rows, which meant a mother on an ordinary
+ * day who said she felt disconnected from herself was handed a podcast, and
+ * her own journal was structurally unreachable unless the day was hard enough
+ * to filter the others out. Nobody chose that; the letter Y did.
+ *
+ * Derived from the link rather than stored, so there is no field to keep in
+ * step and no way for the two to disagree.
+ *
+ * It also makes "commission never affects ordering" structurally true rather
+ * than a policy we maintain: a paid row cannot outrank her own journal under
+ * any tie-break, because it never reaches the same tier.
+ */
+function askLevel(link: string | null | undefined): number {
+  if (!link) return 1
+
+  // A path is one of ours by definition. Checked before parsing, because
+  // resolving against a kindrest base would also turn a junk string into a
+  // kindrest URL and quietly promote a broken row to the top tier.
+  if (link.startsWith('/')) return 0
+
+  try {
+    const host = new URL(link).hostname.replace(/^www\./, '')
+    // endsWith('.kindrest.co') and not endsWith('kindrest.co'), so that
+    // kindrest.co.evil.test does not read as ours.
+    return host === 'kindrest.co' || host.endsWith('.kindrest.co') ? 0 : 1
+  } catch {
+    return 1          // unparseable: treat as outside, never as hers
+  }
+}
+
 /** The stored check-in vocabulary, not Airtable's mood_label. */
 const HARD_DAY_MOODS = new Set(['overwhelmed', 'struggling'])
 
@@ -166,9 +213,14 @@ export function chooseSupport(input: {
       if (match.length > 0) forSignal = match
     }
 
+    // Least asked of her first: what is already hers, then free, then by
+    // price, then by effort. Name last, so the same tap always gives the same
+    // card — but by then it is only separating genuine equals.
     forSignal.sort((a, b) =>
+      askLevel(a.link) - askLevel(b.link) ||
       (COST_ORDER[a.cost ?? ''] ?? UNKNOWN_COST) - (COST_ORDER[b.cost ?? ''] ?? UNKNOWN_COST) ||
-      a.name.localeCompare(b.name)     // stable, so the same tap gives the same card
+      (EFFORT_ORDER[a.effort ?? ''] ?? UNKNOWN_EFFORT) - (EFFORT_ORDER[b.effort ?? ''] ?? UNKNOWN_EFFORT) ||
+      a.name.localeCompare(b.name)
     )
 
     const pick = forSignal[0]
