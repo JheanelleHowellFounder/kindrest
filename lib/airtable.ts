@@ -83,9 +83,24 @@ interface AirtableRecFields {
 const REVALIDATE_SECONDS: Record<string, number> = {
   'Care Kit Lines': 60,
   'Rest Card Squares': 60,
-  'Support Library': 60,
 }
 const DEFAULT_REVALIDATE_SECONDS = 600
+
+/**
+ * Tables read fresh on every request, never from the cache.
+ *
+ * `active` on a Support Library row is the clinical sign-off gate: a row is
+ * unreviewed until a human ticks it, and unticking is how a row is pulled.
+ * With a revalidate window Next serves the stale copy while it refetches, so
+ * the first check-in after any quiet period read the library as it was before
+ * the edit — one pull, one tick, one retraction, delayed by a check-in. A
+ * decision about what a mother is shown should take effect when it is made.
+ *
+ * The cost is one Airtable call per care-kit request, and getSupportLibrary is
+ * wrapped in React's cache(), so it is one per request rather than one per
+ * read. Seventeen rows on one page, far inside the rate limit.
+ */
+const ALWAYS_FRESH = new Set(['Support Library'])
 
 async function fetchTable<T>(tableName: string): Promise<AirtableRecord<T>[]> {
   if (!TOKEN) {
@@ -102,7 +117,9 @@ async function fetchTable<T>(tableName: string): Promise<AirtableRecord<T>[]> {
 
     const res = await fetch(url.toString(), {
       headers: { Authorization: `Bearer ${TOKEN}` },
-      next: { revalidate: REVALIDATE_SECONDS[tableName] ?? DEFAULT_REVALIDATE_SECONDS },
+      ...(ALWAYS_FRESH.has(tableName)
+        ? { cache: 'no-store' as const }
+        : { next: { revalidate: REVALIDATE_SECONDS[tableName] ?? DEFAULT_REVALIDATE_SECONDS } }),
     })
 
     if (!res.ok) {
