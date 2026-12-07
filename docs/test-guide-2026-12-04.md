@@ -85,10 +85,27 @@ is that it and the kit agree — see test 16.
 
 | # | Test | Expect | Pass? | What you actually saw |
 |---|---|---|---|---|
-| 20 | Journal an entry containing *"I feel numb"*, then redo row 2 | **No support card at all.** Safety overrides everything for 24 hours, including test mode | | |
-| 21 | Row 14, then drop to `/check-in?supportTest=0` and do row 14 again | The second time shows no card — once a day | | |
-| 22 | Row 14 on two different days | The Rest Card nudge appears **both** days. This is the cooldown exemption working | | |
-| 23 | With `?supportTest=0`, tap **Not for me** on any card, then redo that check-in | That support never comes back — a dismissal is permanent. In TEST MODE it is now ignored *and not recorded*, so testing can't retire your real library rows | | |
+| 20 | Row 14, then drop to `/check-in?supportTest=0` and do row 14 again | The second time shows no card — once a day | | |
+| 21 | Row 14 on two different days | The Rest Card nudge appears **both** days. This is the cooldown exemption working | | |
+| 22 | With `?supportTest=0`, tap **Not for me** on any card, then redo that check-in | That support never comes back — a dismissal is permanent. In TEST MODE it is now ignored *and not recorded*, so testing can't retire your real library rows | | |
+
+### Test this one LAST. It ends your session.
+
+| # | Test | Expect | Pass? | What you actually saw |
+|---|---|---|---|---|
+| 23 | Journal an entry containing *"I feel numb"*, then redo row 2 | **No support card at all.** Safety overrides everything, including test mode | | |
+
+**Why it is last, and not where I had it.** Passing this test suppresses *every*
+support card for the next 24 hours — not only the journal one, and not only on
+row 2. It is the one rule that test mode cannot switch off, by design. The first
+time round I listed it as test 20, in the middle, and it silently killed every
+row after it: nine check-ins, no cards, and no way to tell a working app from a
+broken one.
+
+If you have already run it and need to carry on testing today, the block clears
+as soon as that entry is no longer in the last 24 hours — so either wait it out,
+or delete that one journal entry and the cards come straight back. Ask me and
+I'll do it.
 
 ---
 
