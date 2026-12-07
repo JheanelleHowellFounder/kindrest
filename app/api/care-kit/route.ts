@@ -42,7 +42,6 @@ import { recordCheckin } from '@/lib/checkins'
 import { decideSupport } from '@/lib/support-decision'
 import { POLICY_VERSION, HARD_DAY_MOODS } from '@/lib/support-policy'
 import { isJournalLink, worthCarryingToJournal, withKitQuestion } from '@/lib/journal-prompts'
-import { getUserZone } from '@/lib/user-timezone'
 import { ADMIN_EMAILS } from '@/lib/admin'
 import { signalsFromLabels } from '@/lib/mock-data'
 import type { RegulationType, Recommendation } from '@/lib/types'
@@ -79,8 +78,12 @@ export async function POST(req: NextRequest) {
 
     // When a userId is supplied, verify the requester owns that account.
     // This prevents one user from fetching or writing data for another user's id.
+    // Kept, not discarded: the support-test check below needs the same answer,
+    // and asking Supabase a second time cost a measured ~340ms for a fact we
+    // already had.
+    let requester: Awaited<ReturnType<typeof requireUser>> = null
     if (userId) {
-      const requester = await requireUser(req)
+      requester = await requireUser(req)
       if (!requester || requester.id !== userId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }
@@ -105,6 +108,9 @@ export async function POST(req: NextRequest) {
     let recentlyUsedIds: number[] = []
     let supportPeople: { name: string; relationship: string }[] = []
     let journalContext: { recurring_triggers?: string[]; what_helps?: string[] } = {}
+    /** Both read off the profile rows above rather than in two more round trips. */
+    let zone: string | null = null
+    let stage: string | null = null
 
     if (userId && supabaseAdmin) {
       // Aggregate past feedback for this user
@@ -138,14 +144,17 @@ export async function POST(req: NextRequest) {
 
       // Preference profile, support circle, and journal profile in parallel
       const [{ data: profile }, { data: userProfile }, { data: journalProfile }] = await Promise.all([
+        // `timezone` rides along: getUserZone read the same row of the same
+        // table a moment later, for one column.
         supabaseAdmin
           .from('user_preference_profile')
-          .select('preferred_categories, avoided_categories, preferred_effort, strong_regulation_types, total_checkins')
+          .select('preferred_categories, avoided_categories, preferred_effort, strong_regulation_types, total_checkins, timezone')
           .eq('user_id', userId)
           .single(),
+        // So does `motherhood_stage`, for getStage.
         supabaseAdmin
           .from('user_profiles')
-          .select('support_people')
+          .select('support_people, motherhood_stage')
           .eq('user_id', userId)
           .single(),
         supabaseAdmin
@@ -155,7 +164,11 @@ export async function POST(req: NextRequest) {
           .single(),
       ])
 
-      if (profile) userPrefs = profile
+      if (profile) {
+        userPrefs = profile
+        zone = (profile.timezone as string | null) ?? null
+      }
+      if (userProfile) stage = (userProfile.motherhood_stage as string | null) ?? null
       if (userProfile?.support_people?.length) {
         supportPeople = userProfile.support_people.filter(
           (p: { name: string; relationship: string }) => p.name?.trim()
@@ -197,27 +210,31 @@ export async function POST(req: NextRequest) {
     const people = peopleLines(recommendations, supportPeople, userPrefs.total_checkins ?? 0)
     const showedUp = HARD_DAY_MOODS.has(mood.toLowerCase()) ? await chooseShowedUp() : null
 
-    // ── Step 5: Record the check-in — once ──────────────────────────────────
-    // "Something else" sends checkinId back and reuses it, so a swap never
-    // counts as her showing up again. See lib/checkins.ts.
+    // ── Steps 5 and 6: Record the check-in, and what she tapped ────────────
+    // Two independent writes, so they go together rather than one after the
+    // other. "Something else" sends checkinId back and reuses it, so a swap
+    // never counts as her showing up again. See lib/checkins.ts.
     let checkin: { id: string | null; isNew: boolean } = { id: null, isNew: false }
-    if (userId && recommendations.length > 0) {
-      checkin = await recordCheckin(userId, { mood, timeAvailable, source: 'care_kit' }, checkinId)
-    }
 
-    // ── Step 6: Store selected indicators for pattern tracking ──────────────
-    if (userId && supabaseAdmin && selectedIndicators.length > 0) {
-      try {
-        await supabaseAdmin
+    const indicatorWrite = (userId && supabaseAdmin && selectedIndicators.length > 0)
+      ? supabaseAdmin
           .from('user_preference_profile')
           .upsert(
             { user_id: userId, recent_indicators: selectedIndicators, updated_at: new Date().toISOString() },
             { onConflict: 'user_id', ignoreDuplicates: false }
           )
-      } catch {
-        // Non-fatal — column may not exist yet until migration is run
-      }
-    }
+          // Non-fatal — the column may not exist until the migration is run,
+          // and it is not worth a broken check-in either way.
+          .then(() => undefined, () => undefined)
+      : Promise.resolve(undefined)
+
+    const [recorded] = await Promise.all([
+      (userId && recommendations.length > 0)
+        ? recordCheckin(userId, { mood, timeAvailable, source: 'care_kit' }, checkinId)
+        : Promise.resolve(checkin),
+      indicatorWrite,
+    ])
+    checkin = recorded
 
     // ── Step 7: One piece of outside support, or nothing ────────────────────
     // After scoring, and never instead of it. Records nothing: a row in
@@ -228,19 +245,16 @@ export async function POST(req: NextRequest) {
       try {
         // The test flag skips the once-a-day and 14-day rules, never safety.
         // Verified against the signed-in caller, not the request body.
-        let allowTest = false
-        if (supportTest) {
-          const requester = await requireUser(req)
-          allowTest = !!requester && ADMIN_EMAILS.includes(requester.email ?? '')
-        }
+        const allowTest = supportTest
+          && !!requester
+          && ADMIN_EMAILS.includes(requester.email ?? '')
 
-        const zone = await getUserZone(userId)
         support = await decideSupport({
           userId,
           mood,
           selectedIndicators,
           checkinId,
-          stage: await getStage(userId),
+          stage,
           zone,
           supportTest: allowTest,
         })
@@ -365,14 +379,3 @@ function peopleLines(
   )
 }
 
-/** Her motherhood stage, for stage-gated supports. Null when unknown. */
-async function getStage(userId: string): Promise<string | null> {
-  if (!supabaseAdmin) return null
-  const { data, error } = await supabaseAdmin
-    .from('user_profiles')
-    .select('motherhood_stage')
-    .eq('user_id', userId)
-    .maybeSingle()
-  if (error) return null
-  return (data?.motherhood_stage as string | null) ?? null
-}

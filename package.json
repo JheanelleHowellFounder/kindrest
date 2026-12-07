@@ -15,7 +15,8 @@
     "test:journal": "npx --yes tsx@latest --test --tsconfig tsconfig.json lib/journal-prompts.test.ts",
     "audit:writing": "npx --yes tsx@latest --tsconfig tsconfig.json scripts/writing-audit.ts",
     "sweep:engine": "npx --yes tsx@latest --tsconfig tsconfig.json scripts/engine-sweep.ts",
-    "audit:engine": "npx --yes tsx@latest --tsconfig tsconfig.json scripts/engine-audit.ts"
+    "audit:engine": "npx --yes tsx@latest --tsconfig tsconfig.json scripts/engine-audit.ts",
+    "timing:care-kit": "npx --yes tsx@latest --tsconfig tsconfig.json scripts/care-kit-timing.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
