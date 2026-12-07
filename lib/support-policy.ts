@@ -7,6 +7,7 @@
  */
 
 import type { SupportItem } from '@/lib/airtable'
+import { isInAppLink } from '@/lib/links'
 import type { Indicator } from '@/lib/types'
 
 type Signal = NonNullable<Indicator['signal']>
@@ -49,7 +50,16 @@ const SIGNAL_PRIORITY: Signal[] = [
  * Removing the card without routing the kit is how a mother says something and
  * gets nothing.
  */
-const ANSWERED_BY_CARE_KIT = new Set<Signal>(['overstimulated'])
+const ANSWERED_BY_CARE_KIT = new Set<Signal>([
+  // Was ['overstimulated']. Emptied on her call: the kit's "Lower the noise"
+  // and a pair of earplugs are complementary, not a duplicate, so excluding
+  // the signal outright hid two rows she had reviewed and ticked active.
+  //
+  // Note that emptying this changes nothing on its own. All three
+  // overstimulated taps are Overwhelmed-day taps, and a hard day offers only
+  // `Hard day OK` rows — so whether she ever sees one is her tick in Airtable,
+  // not this line.
+])
 
 /**
  * The two Rest Card rows, by the name they carry in Airtable.
@@ -111,25 +121,14 @@ const UNKNOWN_EFFORT = 3
  * any tie-break, because it never reaches the same tier.
  */
 function askLevel(link: string | null | undefined): number {
-  if (!link) return 1
-
-  // A path is one of ours by definition. Checked before parsing, because
-  // resolving against a kindrest base would also turn a junk string into a
-  // kindrest URL and quietly promote a broken row to the top tier.
-  if (link.startsWith('/')) return 0
-
-  try {
-    const host = new URL(link).hostname.replace(/^www\./, '')
-    // endsWith('.kindrest.co') and not endsWith('kindrest.co'), so that
-    // kindrest.co.evil.test does not read as ours.
-    return host === 'kindrest.co' || host.endsWith('.kindrest.co') ? 0 : 1
-  } catch {
-    return 1          // unparseable: treat as outside, never as hers
-  }
+  return isInAppLink(link) ? 0 : 1
 }
 
 /** The stored check-in vocabulary, not Airtable's mood_label. */
-const HARD_DAY_MOODS = new Set(['overwhelmed', 'struggling'])
+/** The moods that show two cards instead of three, and only `Hard day OK`
+ *  rows. Exported because the care-kit route needs the same answer, and two
+ *  copies of it drifting apart is a silent way to get the hard day wrong. */
+export const HARD_DAY_MOODS = new Set(['overwhelmed', 'struggling'])
 
 export interface SupportSuggestion {
   id: string

@@ -19,6 +19,7 @@
  */
 
 import type { SupportSignal } from './types'
+import { appPath } from './links'
 
 export interface JournalPrompt {
   id: string
@@ -131,7 +132,7 @@ export interface JournalLinkCard {
 export function isJournalLink(link: string | null | undefined): boolean {
   if (!link) return false
   try {
-    return new URL(link, 'https://kindrest.co').pathname.replace(/\/+$/, '') === '/journal'
+    return (appPath(link) ?? '').split(/[?#]/)[0].replace(/\/+$/, '') === '/journal'
   } catch {
     return false
   }

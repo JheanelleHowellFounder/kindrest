@@ -97,30 +97,54 @@ async function main() {
   }
   ok('checked')
 
-  // ── 5. Rows that are active but can never win anything ────────────────────
-  console.log('\n5. can every active row actually be reached?')
+  // ── 5. Reachability — and the difference between losing and being dead ────
+  //
+  // An earlier version of this check ran every combination against a clean
+  // history and called anything that did not win "unreachable". That was
+  // wrong and it misled a decision: the 5-day shown-cooldown hands the next
+  // row its turn, so a row that always comes second is still shown, just
+  // later. The two cases have to be told apart, because one is a tradeoff and
+  // the other is a row that can never appear at all.
+  console.log('\n5. reachability: outright, and once the cooldowns rotate')
   const clean = () => ({ shownToday: false, cooling: new Set<string>(), softNo: new Set<string>(), dismissed: new Set<string>() })
   const stages = ['pregnant', 'newborn', 'infant', 'toddler', 'preschool', 'school_age', null]
-  const reachable = new Set<string>()
-  for (const mood of MOODS.map(m => m.ui_label.toLowerCase())) {
+  const moods = MOODS.map(m => m.ui_label.toLowerCase())
+
+  const firstChoice = new Set<string>()   // wins from a clean history
+  const everShown = new Set<string>()     // wins once the winners above it cool
+
+  for (const mood of moods) {
     for (const stage of stages) {
       for (const sig of Array.from(tapped)) {
         for (const squares of [true, false]) {
-          const got = chooseSupport({
-            signals: [sig as any], mood, stage, pool, isSwap: false, unsafe: false,
-            ...clean(), supportTest: true, hasRestSquares: squares,
-          })
-          if (got) reachable.add(got.id)
+          // Keep picking the same combination, cooling each winner as it is
+          // shown, until nothing is left. That is what a run of days does.
+          const cooling = new Set<string>()
+          for (let round = 0; round < pool.length + 1; round++) {
+            const got = chooseSupport({
+              signals: [sig as any], mood, stage, pool, isSwap: false, unsafe: false,
+              ...clean(), cooling: new Set(cooling), supportTest: false, hasRestSquares: squares,
+            })
+            if (!got) break
+            if (round === 0) firstChoice.add(got.id)
+            everShown.add(got.id)
+            cooling.add(got.id)
+          }
         }
       }
     }
   }
+
   for (const p of pool) {
-    if (!reachable.has(p.id)) {
-      warn(`"${p.name}" is active but never wins any (mood, stage, signal) — only visible while the row above it cools`)
+    if (!everShown.has(p.id)) {
+      fail(`"${p.name}" is active but can never appear on any day, for any mood, stage or tap — not even once every row above it is cooling`)
+    } else if (!firstChoice.has(p.id)) {
+      ok(`"${p.name}" — never first choice, shown once the row above it cools`)
+    } else {
+      ok(`"${p.name}" — first choice somewhere`)
     }
   }
-  ok(`${reachable.size} of ${pool.length} active rows win at least one combination`)
+  console.log(`        ${firstChoice.size} first choice, ${everShown.size - firstChoice.size} second in line, ${pool.length - everShown.size} unreachable, of ${pool.length} active`)
 
   // ── 6. Links: in-app rows must really be in-app ────────────────────────────
   console.log('\n6. in-app links point into the app')

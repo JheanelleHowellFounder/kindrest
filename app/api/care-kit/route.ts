@@ -40,15 +40,13 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { requireUser } from '@/lib/auth-server'
 import { recordCheckin } from '@/lib/checkins'
 import { decideSupport } from '@/lib/support-decision'
-import { POLICY_VERSION } from '@/lib/support-policy'
+import { POLICY_VERSION, HARD_DAY_MOODS } from '@/lib/support-policy'
 import { isJournalLink, worthCarryingToJournal, withKitQuestion } from '@/lib/journal-prompts'
 import { getUserZone } from '@/lib/user-timezone'
 import { ADMIN_EMAILS } from '@/lib/admin'
 import { signalsFromLabels } from '@/lib/mock-data'
 import type { RegulationType, Recommendation } from '@/lib/types'
 
-/** On these days she sees two cards instead of three. Choosing is its own load. */
-const HARD_DAY_MOODS = new Set(['overwhelmed', 'struggling'])
 
 export async function POST(req: NextRequest) {
   try {

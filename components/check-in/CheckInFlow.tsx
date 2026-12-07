@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { X, ChevronRight, ChevronLeft, Bookmark, CheckCircle2, ChevronDown } from 'lucide-react'
 import { MOODS, MENTAL_INDICATORS, PHYSICAL_INDICATORS, EMOTIONAL_INDICATORS } from '@/lib/mock-data'
 import { worthCarryingToJournal } from '@/lib/journal-prompts'
+import { appPath } from '@/lib/links'
 import type { MoodLabel, TimeAvailable, Recommendation, RegulationType } from '@/lib/types'
 import { useAuth } from '@/lib/auth-context'
 import { supabase } from '@/lib/supabase'
@@ -418,8 +419,8 @@ export function CheckInFlow() {
   function openSupport(card: SupportCard) {
     if (!card.link) return
     recordSupport('opened', card)
-    const internal = /^(\/|https?:\/\/(www\.)?kindrest\.co(\/|$))/.test(card.link)
-    if (internal) router.push(card.link.replace(/^https?:\/\/(www\.)?kindrest\.co/, '') || '/')
+    const here = appPath(card.link)
+    if (here) router.push(here)
     else window.open(card.link, '_blank', 'noopener,noreferrer')
   }
 

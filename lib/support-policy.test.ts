@@ -255,19 +255,28 @@ test('Overwhelmed mom taps "I feel alone in this" gets PSI or Village, never a p
 })
 
 test('Overwhelmed mom tapping only "I\'m touched out" gets null', () => {
-  // Loop Engage 2 is the only overstimulated support and it is not hard-day OK.
+  // Not because the signal is excluded — it no longer is — but because Loop
+  // Engage 2 is not Hard day OK, which is the guard that should be doing this.
   const r = chooseSupport({ ...base, signals: taps("I'm touched out"), mood: 'overwhelmed' })
   assert.equal(r, null)
 })
 
-test('overstimulated never gets a card, on any day — the care kit answers it', () => {
-  // ANSWERED_BY_CARE_KIT. All three overstimulated taps are Struggling days,
-  // and on a hard day a purchase is a task rather than relief. SIGNAL_TARGETS
-  // in lib/recommendation-engine.ts routes her to #9 "Lower the noise"
-  // instead, which is free, immediate and already in the kit.
-  for (const mood of ['okay', 'good', 'thriving', 'struggling', 'overwhelmed']) {
+test('overstimulated reaches a card on a soft day, and only Hard day OK on a hard one', () => {
+  // ANSWERED_BY_CARE_KIT used to hold 'overstimulated', which hid every
+  // overstimulated row on every day. Emptied on her call: the kit's "Lower the
+  // noise" and a pair of earplugs are complementary, not a duplicate.
+  //
+  // The hard-day gate is what protects the hard day now, and it is the right
+  // guard — a purchase is a task, and r_loop is not Hard day OK. So the soft
+  // days offer it and the hard days stay silent, without the signal having to
+  // be dropped everywhere.
+  for (const mood of ['okay', 'good', 'thriving']) {
     const r = chooseSupport({ ...base, signals: taps("I'm touched out"), mood })
-    assert.equal(r, null, `overstimulated offered a card on a ${mood} day`)
+    assert.equal(r?.name, 'Loop Engage 2', `no card on a ${mood} day`)
+  }
+  for (const mood of ['struggling', 'overwhelmed']) {
+    const r = chooseSupport({ ...base, signals: taps("I'm touched out"), mood })
+    assert.equal(r, null, `a hard day offered a row that is not Hard day OK (${mood})`)
   }
 })
 
