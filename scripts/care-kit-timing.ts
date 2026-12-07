@@ -61,31 +61,38 @@ async function main() {
       sb(`glimmers?select=body,mood_signal,entry_date&user_id=eq.${USER}&limit=20`),
     ]))
   } else {
-    // As it runs now: 9 serial steps. Four round trips removed — the second
-    // auth call, and the two single-column reads that duplicated rows the
-    // profile step already had; the two writes now go together.
+    // As it runs now: 5 serial steps. Four reads collapsed into one trip, the
+    // second auth call and the two duplicate single-column reads gone, the two
+    // writes together, and the support branch running alongside the rest
+    // instead of after it.
     await time('requireUser (auth, kept for later)', true, () =>
       fetch(`${SB}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }))
-    await time('getFilteredRecommendations → Airtable', true, () => at('Recommendations'))
-    await time('recommendation_feedback', true, () =>
-      sb(`recommendation_feedback?select=rec_id,rating&user_id=eq.${USER}&order=created_at.desc&limit=50`))
-    await time('3 profile reads + zone + stage', true, () => Promise.all([
+
+    await time('candidates + feedback + 3 profiles', true, () => Promise.all([
+      at('Recommendations'),
+      sb(`recommendation_feedback?select=rec_id,rating&user_id=eq.${USER}&order=created_at.desc&limit=50`),
       sb(`user_preference_profile?select=preferred_categories,avoided_categories,preferred_effort,strong_regulation_types,total_checkins,timezone&user_id=eq.${USER}`),
       sb(`user_profiles?select=support_people,motherhood_stage&user_id=eq.${USER}`),
       sb(`journal_profile?select=what_helps,recurring_triggers&user_id=eq.${USER}`),
-    ]), 'timezone and motherhood_stage ride along')
+    ]), 'five reads, one round trip; zone and stage ride along')
+
+    // From here the support branch runs alongside the rest.
+    const support = (async () => {
+      await sb(`support_suggestions?select=support_id,action,created_at&user_id=eq.${USER}&order=created_at.desc&limit=500`)
+      await at('Support Library')
+      await Promise.all([
+        sb(`journal_entries?select=content&user_id=eq.${USER}&limit=20`),
+        sb(`glimmers?select=body,mood_signal,entry_date&user_id=eq.${USER}&limit=20`),
+      ])
+    })()
+
     await time('getCareKitLines → Airtable', true, () => at('Care Kit Lines'))
     await time('both writes together', true, () => Promise.all([
       sb(`checkins?select=id&user_id=eq.${USER}&limit=1`),
       sb(`user_preference_profile?select=user_id&user_id=eq.${USER}`),
     ]))
-    await time('loadHistory', true, () =>
-      sb(`support_suggestions?select=support_id,action,created_at&user_id=eq.${USER}&order=created_at.desc&limit=500`))
-    await time('getSupportLibrary → Airtable', true, () => at('Support Library'))
-    await time('checkSafety', true, () => Promise.all([
-      sb(`journal_entries?select=content&user_id=eq.${USER}&limit=20`),
-      sb(`glimmers?select=body,mood_signal,entry_date&user_id=eq.${USER}&limit=20`),
-    ]))
+    await time('await the support branch', true, () => support,
+      'history → library → safety, already running; usually finished by now')
   }
 
   const total = results.reduce((a, r) => a + r.ms, 0)

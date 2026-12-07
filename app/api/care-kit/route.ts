@@ -91,13 +91,12 @@ export async function POST(req: NextRequest) {
 
     const regulationPhase = getMoodPhase(mood)
 
-    // ── Step 1: Pre-filter recommendations (Option B) ────────────────────────
-    const candidates = await getFilteredRecommendations({
-      regulationPhase,
-      regulationTypes: regulationTypes.length > 0 ? regulationTypes : undefined,
-    })
+    // ── Steps 1 and 2: everything that can be fetched at once ──────────────
+    // The Airtable candidates, her feedback history and her three profile rows
+    // do not depend on one another. They used to run one after the other, for
+    // no reason beyond the order they were written in.
+    const personalised = Boolean(userId && supabaseAdmin)
 
-    // ── Step 2: Load user feedback history for personalisation ───────────────
     let feedbackWeights: { rec_id: number; avg_rating: number; usage_count: number }[] = []
     let userPrefs: {
       preferred_categories?: string[]
@@ -108,18 +107,49 @@ export async function POST(req: NextRequest) {
     let recentlyUsedIds: number[] = []
     let supportPeople: { name: string; relationship: string }[] = []
     let journalContext: { recurring_triggers?: string[]; what_helps?: string[] } = {}
-    /** Both read off the profile rows above rather than in two more round trips. */
+    /** Both ride along on the profile rows rather than taking a trip each. */
     let zone: string | null = null
     let stage: string | null = null
 
-    if (userId && supabaseAdmin) {
-      // Aggregate past feedback for this user
-      const { data: feedback } = await supabaseAdmin
-        .from('recommendation_feedback')
-        .select('rec_id, rating')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .limit(50)
+    const [candidates, feedbackRes, profileRes] = await Promise.all([
+      getFilteredRecommendations({
+        regulationPhase,
+        regulationTypes: regulationTypes.length > 0 ? regulationTypes : undefined,
+      }),
+      personalised
+        ? supabaseAdmin!
+            .from('recommendation_feedback')
+            .select('rec_id, rating')
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false })
+            .limit(50)
+        : Promise.resolve({ data: null }),
+      personalised
+        ? Promise.all([
+            // `timezone` rides along: getUserZone read the same row of the same
+            // table a moment later, for one column.
+            supabaseAdmin!
+              .from('user_preference_profile')
+              .select('preferred_categories, avoided_categories, preferred_effort, strong_regulation_types, total_checkins, timezone')
+              .eq('user_id', userId)
+              .single(),
+            // So does `motherhood_stage`, for getStage.
+            supabaseAdmin!
+              .from('user_profiles')
+              .select('support_people, motherhood_stage')
+              .eq('user_id', userId)
+              .single(),
+            supabaseAdmin!
+              .from('journal_profile')
+              .select('what_helps, recurring_triggers')
+              .eq('user_id', userId)
+              .single(),
+          ])
+        : Promise.resolve(null),
+    ])
+
+    if (personalised) {
+      const feedback = feedbackRes.data
 
       if (feedback && feedback.length > 0) {
         const weightMap = new Map<number, { sum: number; count: number }>()
@@ -142,27 +172,8 @@ export async function POST(req: NextRequest) {
         recentlyUsedIds = Array.from(seen)
       }
 
-      // Preference profile, support circle, and journal profile in parallel
-      const [{ data: profile }, { data: userProfile }, { data: journalProfile }] = await Promise.all([
-        // `timezone` rides along: getUserZone read the same row of the same
-        // table a moment later, for one column.
-        supabaseAdmin
-          .from('user_preference_profile')
-          .select('preferred_categories, avoided_categories, preferred_effort, strong_regulation_types, total_checkins, timezone')
-          .eq('user_id', userId)
-          .single(),
-        // So does `motherhood_stage`, for getStage.
-        supabaseAdmin
-          .from('user_profiles')
-          .select('support_people, motherhood_stage')
-          .eq('user_id', userId)
-          .single(),
-        supabaseAdmin
-          .from('journal_profile')
-          .select('what_helps, recurring_triggers')
-          .eq('user_id', userId)
-          .single(),
-      ])
+      const [{ data: profile }, { data: userProfile }, { data: journalProfile }] =
+        profileRes ?? [{ data: null }, { data: null }, { data: null }] as never
 
       if (profile) {
         userPrefs = profile
@@ -176,6 +187,33 @@ export async function POST(req: NextRequest) {
       }
       if (journalProfile) journalContext = journalProfile
     }
+
+    // ── The support branch starts here, and is awaited at the end ───────────
+    // It needs nothing from scoring: her history, the library and the safety
+    // read are independent of which recommendations she gets. It used to wait
+    // for all of it anyway, which is about three round trips of standing still.
+    //
+    // Deliberately not recorded here and deliberately swallowing its own
+    // errors — a support card that cannot be decided is a missing card, never
+    // a broken check-in.
+    const supportPromise: Promise<Awaited<ReturnType<typeof decideSupport>>> = userId
+      ? decideSupport({
+          userId,
+          mood,
+          selectedIndicators,
+          checkinId,
+          stage,
+          zone,
+          // The test flag skips the once-a-day and cooldown rules, never
+          // safety. Verified against the signed-in caller, not the body.
+          supportTest: supportTest
+            && !!requester
+            && ADMIN_EMAILS.includes(requester.email ?? ''),
+        }).catch(err => {
+          console.error('[care-kit] support decision failed:', err instanceof Error ? err.message : err)
+          return null
+        })
+      : Promise.resolve(null)
 
     // ── Step 3: Score and pick — 2 on hard days, 3 otherwise ─────────────────
     // On "Something else" requests, filter out currently-shown recs so she
@@ -236,32 +274,11 @@ export async function POST(req: NextRequest) {
     ])
     checkin = recorded
 
-    // ── Step 7: One piece of outside support, or nothing ────────────────────
-    // After scoring, and never instead of it. Records nothing: a row in
-    // support_suggestions means the card reached her screen, which only the
-    // client can say. Non-fatal by construction — any failure returns null.
-    let support = null
-    if (userId) {
-      try {
-        // The test flag skips the once-a-day and 14-day rules, never safety.
-        // Verified against the signed-in caller, not the request body.
-        const allowTest = supportTest
-          && !!requester
-          && ADMIN_EMAILS.includes(requester.email ?? '')
-
-        support = await decideSupport({
-          userId,
-          mood,
-          selectedIndicators,
-          checkinId,
-          stage,
-          zone,
-          supportTest: allowTest,
-        })
-      } catch (err) {
-        console.error('[care-kit] support decision failed:', err instanceof Error ? err.message : err)
-      }
-    }
+    // ── Step 7: The support card, now that everything else is settled ──────
+    // Started before scoring; collected here. A row in support_suggestions
+    // means the card reached her screen, which only the client can say, so
+    // nothing is recorded by this route.
+    let support = await supportPromise
 
     // Two asks to write, on one screen, is one ask too many — but the answer
     // is one ask, not none.
